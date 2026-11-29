@@ -47,7 +47,8 @@ header{position:fixed;top:0;left:0;right:0;height:var(--hdr);display:flex;align-
 .brand-text .bp{font-weight:400}
 .brand-sep{align-self:center;width:1px;height:16px;margin:0 9px;background:rgba(211,211,215,.45)}
 .brand-text .brand-arq{font-size:14px;color:var(--slate)}
-.brand-text .as{display:none}
+/* Regla de apellidos: "Montoya Umaña" siempre juntos; si no caben, "Montoya U." (lo decide el JS) */
+.mu{white-space:nowrap}.mu-s{display:none}.mu.short .mu-f{display:none}.mu.short .mu-s{display:inline}
 .nav-toggle,.m-only{display:none!important}
 nav.top{display:flex;gap:2px;margin-left:auto}
 nav.top button{padding:10px 14px;font-size:14px;color:var(--slate);position:relative}
@@ -72,7 +73,19 @@ nav.top button[aria-current="true"]{color:#fff}
 .axis[aria-current="true"]::after{transform:scaleX(1)}
 /* ---------- Escenario por pantallas (sin scroll de página) ---------- */
 .stage{position:fixed;inset:0;overflow:hidden}
-.track{transition:transform .9s var(--ease);will-change:transform}
+.track{position:relative;z-index:3;transition:transform .9s var(--ease);will-change:transform}
+.track.dragging{transition:none}
+/* Capa fija: el fondo de cada pantalla lo pinta bg-color (con transición de color
+   según el recorrido); la retícula es una sola, con un leve desplazamiento */
+.bgstage{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
+.bg-track{position:absolute;left:0;top:0;width:100%;z-index:0;will-change:transform}
+.bg-track > div{height:100vh;height:100dvh}
+/* cada tono de la retícula va en un marco del alto de la pantalla que se desplaza
+   hasta el borde entre pantallas; la retícula contrarresta ese desplazamiento.
+   Solo se mueven capas (sin recortes que obliguen a redibujar las líneas). */
+.ret-win{position:absolute;left:0;top:0;width:100%;height:100vh;height:100dvh;overflow:hidden;z-index:2;will-change:transform,opacity}
+.bgstage .contours{position:absolute!important;left:0;top:0;width:100%;height:calc(100% + 30vh);z-index:auto!important;will-change:transform}
+.track .sec{background:transparent!important}
 .sec{height:100vh;height:100dvh;position:relative;overflow:hidden;padding:calc(var(--hdr) + 14px) 40px calc(18px + var(--bottom)) 40px;display:flex;flex-direction:column}
 .dark{background:var(--noche);color:#fff}
 .bg-claro{background:var(--claro)}
@@ -131,7 +144,7 @@ nav.top button[aria-current="true"]{color:#fff}
 
 /* ---------- 00 Inicio ---------- */
 #s0{justify-content:center;padding-bottom:calc(26px + var(--bottom))}
-.hero-bg{position:absolute!important;inset:0;z-index:0!important}
+.hero-bg{position:absolute!important;left:0;top:0;width:100%;height:100vh;height:100dvh;z-index:1!important;will-change:transform}
 .hero-bg img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;visibility:hidden;transform:scale(1.15)}
 .hero-bg img.active{visibility:visible;opacity:1;transform:scale(1);z-index:2;transition:opacity 1.1s ease,transform 5s linear}
 .hero-bg img.leaving{z-index:1}
@@ -293,7 +306,6 @@ nav.top button[aria-current="true"]{color:#fff}
   nav.top button::after{display:none}
   nav.top .m-only{display:block!important;border-bottom:0}
   .brand-text{margin-left:auto}
-  .brand-text .af{display:none}.brand-text .as{display:inline}
   .hdr-actions{margin-left:auto}
   .srow{grid-template-columns:44px minmax(0,1fr) minmax(0,1.3fr)}
   .srow svg{display:none}
@@ -401,7 +413,7 @@ nav.top button[aria-current="true"]{color:#fff}
     <svg class="mk" viewBox="-2 -2 187 108" aria-hidden="true"><path fill="#fff" d="M181.88,102.50L156.75,102.59L155.62,102.25L155.19,101.50L155.23,7.12L155.51,6.38L156.89,5.25L164.49,0.75L164.90,0.00L166.27,0.00L166.69,0.75L181.90,10.00ZM1.88,102.76L1.25,102.68L0.95,102.25L1.73,101.12L2.88,100.74L11.00,95.74L111.88,33.11L113.00,33.13L127.62,42.21L128.81,43.25L128.94,101.38L128.38,102.45L70.12,102.47L69.34,101.38L69.64,77.12L69.48,76.50L69.00,76.26L26.38,102.50L3.62,102.54Z"/></svg>
     <svg class="wd" viewBox="0 104 183 47" aria-hidden="true"><path fill="#fff" fill-rule="evenodd" d="M153.38,149.89L150.01,149.88L149.93,129.38L149.25,128.89L145.62,128.81L145.21,128.50L145.05,127.88L145.07,126.50L145.50,125.96L149.12,125.86L149.81,125.50L149.99,124.75L149.93,118.50L150.25,117.93L151.38,117.31L152.96,118.12L153.66,119.25L153.48,124.62L153.75,125.45L154.62,125.84L158.38,125.82L158.81,126.12L158.98,126.75L158.92,128.25L158.50,128.84L154.38,128.92L153.85,129.12L153.51,129.62L153.63,148.38ZM174.12,122.39L173.50,122.40L172.25,121.86L171.50,120.38L172.12,118.88L173.50,118.04L174.50,118.17L175.71,119.25L175.93,119.75L175.67,121.25ZM132.62,149.89L129.13,149.88L129.09,136.25L128.73,133.62L127.74,132.00L125.75,130.25L122.50,129.32L121.12,129.45L119.00,130.18L117.37,131.50L116.09,133.25L115.56,136.00L115.52,149.88L112.04,149.88L111.91,127.75L112.25,126.82L114.38,125.21L115.00,124.99L115.69,125.38L115.77,126.00L115.41,127.38L115.60,127.75L115.98,127.88L116.62,127.73L117.50,126.98L119.88,126.04L122.00,125.82L124.75,126.03L127.62,127.18L128.92,128.12L130.69,130.00L131.83,131.88L132.69,135.12L132.81,148.38ZM27.88,149.90L24.59,149.88L24.72,147.50L24.12,147.03L23.50,147.21L21.62,148.65L19.84,149.25L19.27,149.88L12.98,149.88L12.45,149.25L10.85,148.75L9.17,147.75L7.14,145.88L6.11,144.62L5.02,142.62L4.17,139.75L4.10,137.00L4.24,135.75L5.12,132.90L6.12,131.18L8.00,129.06L10.88,127.02L13.12,126.18L15.88,125.87L19.50,126.29L21.75,127.17L23.58,128.62L24.25,128.77L24.74,128.25L24.48,126.75L24.75,126.08L25.50,125.81L27.38,125.81L27.79,126.00L28.08,126.88L28.04,148.25ZM54.25,149.88L49.99,149.88L49.84,149.12L49.12,148.21L48.75,147.02L47.12,144.08L46.73,142.88L43.10,135.75L42.75,134.62L41.08,131.62L40.75,130.50L40.11,129.62L39.75,128.44L38.93,127.25L38.68,126.50L38.88,125.99L41.38,125.81L42.63,126.50L45.12,131.94L46.75,134.91L47.12,136.06L47.75,136.98L48.12,138.13L49.75,141.06L50.13,142.25L50.76,143.12L51.27,144.75L51.75,145.37L52.25,145.59L52.78,145.25L53.12,143.92L55.75,138.88L56.12,137.71L56.75,136.82L57.13,135.62L57.76,134.75L58.17,133.50L58.80,132.62L59.13,131.50L59.77,130.62L60.12,129.44L60.75,128.62L61.21,127.25L62.38,125.85L65.12,125.78L65.63,126.00L65.68,126.62L64.11,129.25L63.75,130.45L63.12,131.26L62.75,132.50L62.10,133.38L61.79,134.50L60.12,137.46L59.78,138.62L59.15,139.50L58.75,140.75L58.12,141.64L57.75,142.82L57.12,143.71L56.75,144.87L56.14,145.75ZM96.88,149.90L93.56,149.88L93.70,147.50L93.47,147.12L93.00,147.01L92.38,147.25L90.61,148.62L88.82,149.25L88.24,149.88L81.95,149.88L81.40,149.25L79.62,148.65L76.95,146.75L75.12,144.69L74.10,142.88L73.20,140.00L73.04,138.00L73.19,135.88L74.06,133.00L75.12,131.12L76.90,129.12L79.75,127.06L82.00,126.20L84.75,125.87L88.50,126.30L90.62,127.14L92.50,128.62L93.12,128.80L93.68,128.38L93.43,126.62L93.75,126.06L94.50,125.81L96.38,125.81L96.78,126.00L97.06,126.88ZM175.38,149.88L171.98,149.88L171.89,127.62L172.25,126.47L173.25,125.94L174.27,126.25L175.35,127.25L175.58,127.88L175.54,148.38ZM17.77,146.75L20.62,145.66L21.90,144.75L23.79,142.62L24.88,140.00L25.06,137.75L24.83,135.50L23.75,133.12L22.10,131.25L20.63,130.12L17.88,129.08L14.12,129.14L11.62,130.15L9.12,132.34L8.06,134.00L7.40,136.12L7.16,137.50L7.24,139.00L8.09,141.88L9.15,143.50L10.38,144.73L11.88,145.80L14.01,146.62L15.75,146.86ZM86.70,146.75L89.62,145.63L90.88,144.76L92.77,142.62L93.88,139.84L94.03,137.75L93.81,135.62L92.72,133.12L91.00,131.18L89.62,130.15L86.75,129.07L83.12,129.13L80.62,130.13L78.12,132.28L77.08,133.88L76.32,136.12L76.23,139.25L77.06,141.88L78.12,143.54L80.62,145.67L83.38,146.72Z"/></svg>
   </a>
-  <span class="brand-text"><b>Avanti</b><span class="bp">Proyectos</span><i class="brand-sep" aria-hidden="true"></i><span class="brand-arq" aria-label="Arq. Reinaldo Montoya Umaña">Arq. Reinaldo Montoya <span class="af">Umaña</span><span class="as">U.</span></span></span>
+  <span class="brand-text" data-fit><b>Avanti</b><span class="bp">Proyectos</span><i class="brand-sep" aria-hidden="true"></i><span class="brand-arq" aria-label="Arq. Reinaldo Montoya Umaña">Arq. Reinaldo <span class="mu">Montoya <span class="mu-f">Umaña</span><span class="mu-s" aria-hidden="true">U.</span></span></span></span>
   <nav class="top" id="navLinks" aria-label="Secciones">
     <button data-go="1">Proyectos</button>
     <button data-go="3">Nosotros</button>
@@ -424,12 +436,18 @@ nav.top button[aria-current="true"]{color:#fff}
   <button class="axis" data-go="5" aria-label="4 · Contacto" title="Contacto">4</button>
 </nav>
 
-<main class="stage"><div class="track" id="track">
+<main class="stage">
+<!-- Capa fija detrás de todas las pantallas: color de fondo, foto del inicio y una sola retícula urbana -->
+<div class="bgstage" aria-hidden="true">
+  <div class="bg-track" id="bgTrack"></div>
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="ret-win" id="winDk"><svg class="contours on-dark" id="retDk" data-c="1" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"></svg></div>
+  <div class="ret-win" id="winLt"><svg class="contours on-light" id="retLt" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"></svg></div>
+</div>
+<div class="track" id="track">
 
   <!-- 00 Inicio -->
   <section class="sec dark" id="s0" aria-label="Inicio">
-    <div class="hero-bg" id="heroBg" aria-hidden="true"></div>
-    <svg class="contours on-dark" data-c="1" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true"></svg>
     <div class="hero">
       <div class="hero-loc rise">Manizales, Caldas — Colombia</div>
       <h1 class="sr-only">Avanti Proyectos: arquitectura, factibilidad y desarrollo inmobiliario</h1>
@@ -457,27 +475,24 @@ nav.top button[aria-current="true"]{color:#fff}
 
   <!-- 01 Proyectos -->
   <section class="sec bg-claro" id="s1" aria-label="Proyectos">
-    <svg class="contours on-light" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="opacity:.55"></svg>
     <div class="sec-head"><span class="sec-num">01</span><div><div class="tag">Proyectos</div><h2>21 años de proyectos diseñados en Manizales y la región</h2></div></div>
     <div class="gal-wrap rise-img" data-gal="mega"></div>
   </section>
 
   <!-- 01 Proyectos en desarrollo -->
   <section class="sec dark" id="s2" aria-label="Proyectos en desarrollo">
-    <svg class="contours on-dark" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="opacity:.6"></svg>
     <div class="sec-head"><span class="sec-num">01</span><div><div class="tag" role="heading" aria-level="2">Proyectos en Desarrollo</div></div></div>
     <div class="gal-wrap rise-img" data-gal="dev"></div>
   </section>
 
   <!-- 02 Nosotros -->
   <section class="sec bg-blanco" id="s3" aria-label="Nosotros">
-    <svg class="contours on-light" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="opacity:.45"></svg>
     <div class="sec-head"><span class="sec-num">02</span><div><div class="tag">Nosotros</div></div></div>
     <div class="about">
       <div class="about-txt">
         <h2>Una firma de arquitectura que piensa como desarrollador</h2>
         <p class="rise" style="--dl:.7s">Avanti Proyectos es una firma de arquitectura y desarrollo inmobiliario con sede en Manizales. Trabajamos en cada etapa del proyecto — cabida, factibilidad, diseño y ejecución — bajo un mismo criterio: que el proyecto sea confortable, viable, vendible y bien construido.</p>
-        <p class="rise" style="--dl:.85s">Nuestro equipo de arquitectura, liderado por el Arq. Reinaldo Montoya Umaña, integra el diseño con el análisis financiero y comercial de cada desarrollo, para que las decisiones de planta, área y producto respondan tanto al lugar como al mercado.</p>
+        <p class="rise" style="--dl:.85s">Nuestro equipo de arquitectura, liderado por el Arq. Reinaldo <span class="mu">Montoya <span class="mu-f">Umaña</span><span class="mu-s" aria-hidden="true">U.</span></span>, integra el diseño con el análisis financiero y comercial de cada desarrollo, para que las decisiones de planta, área y producto respondan tanto al lugar como al mercado.</p>
       </div>
       <div class="about-img rise-img"><video id="aboutVid" autoplay muted loop playsinline preload="auto" aria-hidden="true" src="assets/video/nosotros.mp4"></video></div>
     </div>
@@ -496,7 +511,6 @@ nav.top button[aria-current="true"]{color:#fff}
 
   <!-- Contacto -->
   <section class="sec dark" id="s5" aria-label="Contacto">
-    <svg class="contours on-dark" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true" style="opacity:.7"></svg>
     <div class="cta-grid">
       <span class="cta-mark" aria-hidden="true"></span>
       <div><h2>¿Tienes un lote o un proyecto en mente?</h2><p class="rise" style="--dl:.75s">Cuéntanos en qué etapa estás y conversemos sobre cómo desarrollarlo.</p></div>
@@ -513,13 +527,13 @@ nav.top button[aria-current="true"]{color:#fff}
           <a href="tel:+573106432512">310 643 25 12</a>
           <a href="https://wa.me/573106432512?text=Hola%2C%20quiero%20conversar%20sobre%20mi%20proyecto" target="_blank" rel="noopener" class="ig"><svg class="wa-ic" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.04 2C6.55 2 2.1 6.45 2.1 11.94c0 1.75.46 3.46 1.33 4.97L2 22l5.25-1.38a9.9 9.9 0 0 0 4.79 1.22h.01c5.49 0 9.94-4.45 9.94-9.94A9.88 9.88 0 0 0 12.04 2Zm0 18.16h-.01a8.23 8.23 0 0 1-4.2-1.15l-.3-.18-3.12.82.83-3.04-.2-.31a8.2 8.2 0 0 1-1.26-4.36c0-4.54 3.7-8.24 8.26-8.24a8.23 8.23 0 0 1 8.24 8.25c0 4.55-3.7 8.21-8.24 8.21Zm4.52-6.16c-.25-.12-1.47-.72-1.7-.8-.23-.09-.39-.13-.56.12-.16.25-.64.8-.79.97-.14.16-.29.18-.54.06-.25-.12-1.05-.39-2-1.23-.74-.66-1.24-1.47-1.38-1.72-.15-.25-.02-.38.11-.5.11-.11.25-.29.37-.43.13-.15.17-.25.25-.42.08-.16.04-.31-.02-.43-.06-.12-.56-1.34-.76-1.84-.2-.48-.41-.42-.56-.42h-.48c-.17 0-.43.06-.66.31-.23.25-.87.85-.87 2.07 0 1.22.89 2.4 1.01 2.56.12.17 1.75 2.67 4.25 3.74.59.26 1.05.41 1.41.52.6.19 1.14.16 1.57.1.48-.07 1.47-.6 1.68-1.18.21-.58.21-1.08.14-1.18-.06-.1-.22-.16-.47-.29Z"/></svg>WhatsApp</a>
           <a href="https://www.instagram.com/avantiproyectos/" target="_blank" rel="noopener" class="ig"><svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="2" y="2" width="20" height="20" stroke="currentColor" stroke-width="1.8"/><circle cx="12" cy="12" r="4.2" stroke="currentColor" stroke-width="1.8"/><circle cx="17.4" cy="6.6" r="1.1" fill="currentColor"/></svg>Instagram</a>
-          <p class="who">Arq. Reinaldo Montoya Umaña</p>
+          <p class="who" data-fit>Arq. Reinaldo <span class="mu">Montoya <span class="mu-f">Umaña</span><span class="mu-s" aria-hidden="true">U.</span></span></p>
           <a href="mailto:rey.montoya.u@gmail.com">rey.montoya.u@gmail.com</a>
           <a href="tel:+573127963637">312 796 36 37</a>
         </div>
         <div class="rise" style="--dl:1.2s"><h4>Ubicación</h4><p>Manizales, Caldas<br>Colombia</p></div>
       </div>
-      <div class="foot-bottom"><span>© 2026 Avanti Proyectos. Todos los derechos reservados.</span><span>Retícula urbana: © colaboradores de OpenStreetMap</span><span>Arq. Reinaldo Montoya Umaña</span></div>
+      <div class="foot-bottom"><span>© 2026 Avanti Proyectos. Todos los derechos reservados.</span><span>Retícula urbana: © colaboradores de OpenStreetMap</span><span data-fit>Arq. Reinaldo <span class="mu">Montoya <span class="mu-f">Umaña</span><span class="mu-s" aria-hidden="true">U.</span></span></span></div>
     </div>
   </section>
 
@@ -661,19 +675,25 @@ function makeGal(key, list, pair){
   // (se reanuda con el botón de reproducir).
   g.gal.addEventListener('click',e=>{ if(moved) return; const b=e.target.closest('.gi'); if(!b) return; const i=+b.dataset.i;
     g.playing=false; g.setPlay(false);
-    const d=circ(i-g.act,g.items.length); if(d===0 || (g.pair && d===1)) openFicha(g.items[i].p.s, g.items[i].k); else gTo(g,i); });
+    const d=circ(i-g.act,g.items.length); if(d===0 || (g.pairNow && d===1)) openFicha(g.items[i].p.s, g.items[i].k); else gTo(g,i); });
   return g;
 }
 function circ(d,N){ d=((d%N)+N)%N; if(d>N/2) d-=N; return d; }
 function gLayout(g, instant){
   const r={width:g.gal.clientWidth,height:g.gal.clientHeight}; if(!r.width) return;
   const N=g.items.length, gap=r.width<640?10:14, mobile=r.width<640;
-  let H=r.height, W=H*0.8;
-  const maxW = g.pair ? (r.width-gap)/2*(mobile?0.9:0.62) : r.width*(mobile?0.8:0.5);
+  // Fotos más grandes con la proporción adecuada a la pantalla: en pantallas
+  // anchas las tarjetas se acercan a cuadradas (de 4:5 hasta 1:1) y ocupan
+  // todo el alto; en celular se mantiene 4:5 y casi todo el ancho. En
+  // celular el carrusel de a dos muestra una foto a la vez, para que se vea grande.
+  g.pairNow = g.pair && !mobile;
+  const ratio = Math.max(0.8, Math.min(1, r.width/r.height*0.55));
+  let H=r.height, W=H*ratio;
+  const maxW = g.pairNow ? (r.width-gap)/2*0.96 : r.width*(mobile?0.88:0.62);
   if(W>maxW){ W=maxW; }
-  const Hh=W/0.8, top=(r.height-Hh)/2;
+  const Hh=Math.min(r.height, W/ratio), top=(r.height-Hh)/2;
   const peek=Math.round(W*(mobile?0.07:0.2));
-  const groupW = g.pair ? 2*W+gap : W;
+  const groupW = g.pairNow ? 2*W+gap : W;
   const x0=(r.width-groupW)/2;
   const OP=[1,.62,.4,.2];
   g.els.forEach((el,i)=>{
@@ -682,7 +702,7 @@ function gLayout(g, instant){
     el.style.transition = (instant||jump)?'none':'';
     el.style.width=W+'px'; el.style.height=Hh+'px'; el.style.top=top+'px'; el.style.left=x0+'px';
     let tx, sc=1, op, z;
-    const activeCount = g.pair?2:1;
+    const activeCount = g.pairNow?2:1;
     if(d>=0){ tx=d*(W+gap); op = d<activeCount?1:(d<activeCount+4?.35:0); z = d<activeCount?20:10; }
     else { const k=-d; tx=-k*peek; sc=1-0.06*Math.min(k,4); op = k<=3?OP[k]:0; z=20-k; }
     el.style.transform=`translateX(${tx}px) scale(${sc})`; el.style.opacity=op; el.style.zIndex=z;
@@ -712,9 +732,53 @@ $('#mq').innerHTML=[...CLIENTS,...CLIENTS].map((c,i)=>`<span class="lg" title="$
 /* ===== Navegación por pantallas ===== */
 const secs=[...document.querySelectorAll('.sec')], track=$('#track');
 let cur=-1, lock=false;
+const DVH=CSS.supports('height','100dvh');
+function setTrack(i,off){ track.style.transform = DVH ? `translateY(calc(${-i*100}dvh + ${off||0}px))` : `translateY(${-i*innerHeight+(off||0)}px)`; }
+
+/* ===== Capa fija: color de fondo, foto del inicio y retícula según el recorrido =====
+   pos = posición continua de la página (0 = inicio, 1 = Proyectos, 1,5 = a mitad
+   de camino...). Se lee cuadro a cuadro mientras la página se mueve. */
+const winDk=$('#winDk'), winLt=$('#winLt'), bgTrack=$('#bgTrack'), heroBgEl=$('#heroBg'), retDk=$('#retDk'), retLt=$('#retLt');
+const CSSV=getComputedStyle(document.documentElement);
+function hexRgb(v){ v=v.trim().replace('#',''); if(v.length===3) v=v.split('').map(c=>c+c).join(''); return [0,2,4].map(i=>parseInt(v.substr(i,2),16)); }
+const SEC_BG=secs.map(s=>hexRgb(CSSV.getPropertyValue(s.classList.contains('dark')?'--noche':s.classList.contains('bg-claro2')?'--claro-2':s.classList.contains('bg-claro')?'--claro':'--blanco')));
+const SEC_DARK=secs.map(s=>s.classList.contains('dark')?1:0);
+const SEC_OP=[1,.55,.6,.45,.45,.7].slice(0,secs.length); // intensidad de la retícula por pantalla
+function lerp(a,b,t){ return a+(b-a)*t; }
+// los fondos de color se mueven con su pantalla (bloques en la capa fija)
+bgTrack.innerHTML=SEC_BG.map(c=>`<div style="background:rgb(${c.join(',')})"></div>`).join('');
+function paintStage(pos){
+  pos=Math.max(0,Math.min(secs.length-1,pos));
+  const H=innerHeight, k=Math.min(secs.length-1,Math.floor(pos)), t=pos-k, k2=Math.min(secs.length-1,k+1);
+  bgTrack.style.transform=`translateY(${(-pos*H).toFixed(1)}px)`;
+  heroBgEl.style.transform=`translateY(${(-pos*H).toFixed(1)}px)`;   // la foto se va con el inicio
+  heroBgEl.style.visibility = pos>1.02 ? 'hidden' : 'visible';
+  // Retícula fija con leve desplazamiento; cambia de tono justo en el borde
+  // entre la pantalla de arriba (k) y la de abajo (k2), que avanza con el dedo.
+  const par=-pos*H*0.05, y=(1-t)*H;
+  [[winDk,retDk,1],[winLt,retLt,0]].forEach(([win,el,dark])=>{
+    const topIs=SEC_DARK[k]===dark, botIs=SEC_DARK[k2]===dark && t>0;
+    let wy=0, op=0;
+    if(topIs&&botIs){ wy=0; op=lerp(SEC_OP[k],SEC_OP[k2],t); }
+    else if(topIs){ wy=y-H; op=SEC_OP[k]; }      // marco termina en el borde
+    else if(botIs){ wy=y; op=SEC_OP[k2]; }       // marco empieza en el borde
+    win.style.transform=`translateY(${wy.toFixed(1)}px)`; win.style.opacity=op;
+    el.style.transform=`translateY(${(par-wy).toFixed(1)}px)`;
+  });
+}
+let stageRaf=0, stageStill=0, lastPos=-1;
+function trackPos(){ const m=new DOMMatrix(getComputedStyle(track).transform); return -m.m42/innerHeight; }
+function stageLoop(){ const p=trackPos(); paintStage(p);
+  stageStill = Math.abs(p-lastPos)<0.0005 ? stageStill+1 : 0; lastPos=p;
+  stageRaf = stageStill>8 ? 0 : requestAnimationFrame(stageLoop); }
+function kickStage(){ stageStill=0; if(!stageRaf) stageRaf=requestAnimationFrame(stageLoop); }
+window.addEventListener('resize',()=>kickStage());
+// la retícula se dibuja una vez al cargar (antes la activaba la pantalla de inicio)
+requestAnimationFrame(()=>document.querySelector('.bgstage').classList.add('on'));
+
 function go(i){
-  i=Math.max(0,Math.min(secs.length-1,i)); if(i===cur) return; cur=i;
-  track.style.transform = CSS.supports('height','100dvh') ? `translateY(${-i*100}dvh)` : `translateY(${-i*innerHeight}px)`;
+  i=Math.max(0,Math.min(secs.length-1,i)); if(i===cur){ setTrack(i,0); kickStage(); return; } cur=i;
+  track.classList.remove('dragging'); setTrack(i,0); kickStage();
   document.querySelectorAll('.axis,nav.top button').forEach(b=>{ const gI=+b.dataset.go; b.setAttribute('aria-current', gI===i || (b.closest('nav.top') && gI===1 && i===2)); });
   secs.forEach((s,k)=>{ if(k===i){ s.classList.remove('on'); void s.offsetWidth; s.classList.add('on'); } });
   if(i===0) runCotas();
@@ -725,9 +789,35 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if
 let acc=0, accT=0;
 window.addEventListener('wheel',e=>{ if(viewer.classList.contains('open')||e.target.closest('.notes')) return; e.preventDefault(); if(lock) return;
   const now=performance.now(); if(now-accT>250) acc=0; accT=now; acc+=e.deltaY; if(Math.abs(acc)>40){ go(cur+(acc>0?1:-1)); acc=0; } },{passive:false});
-let ty0=null, tx0=null;
-window.addEventListener('touchstart',e=>{ if(viewer.classList.contains('open')||e.target.closest('.notes')) return; ty0=e.touches[0].clientY; tx0=e.touches[0].clientX; },{passive:true});
-window.addEventListener('touchend',e=>{ if(ty0===null) return; const dy=ty0-e.changedTouches[0].clientY, dx=tx0-e.changedTouches[0].clientX; if(Math.abs(dy)>50 && Math.abs(dy)>Math.abs(dx) && !lock) go(cur+(dy>0?1:-1)); ty0=null; });
+/* ===== Arrastre vertical que sigue al dedo =====
+   La pantalla se mueve con el dedo y deja ver la siguiente. Al 30 % del alto
+   la siguiente entra sola (sin soltar); un gesto rápido también cambia; si se
+   suelta antes, vuelve a su lugar. En la primera y la última hay resistencia.
+   Los gestos horizontales (carruseles, textos del inicio) no mueven la página. */
+let ty0=null, tx0=null, tt0=0, dragMode=null, committed=false, samples=[];
+window.addEventListener('touchstart',e=>{ if(viewer.classList.contains('open')||e.target.closest('.notes')||e.touches.length>1) { ty0=null; return; }
+  ty0=e.touches[0].clientY; tx0=e.touches[0].clientX; tt0=performance.now(); dragMode=null; committed=false; samples=[{y:ty0,t:tt0}]; },{passive:true});
+window.addEventListener('touchmove',e=>{ if(ty0===null||committed||lock) return;
+  const dy=ty0-e.touches[0].clientY, dx=tx0-e.touches[0].clientX, now=performance.now();
+  samples.push({y:e.touches[0].clientY,t:now}); while(samples.length>2 && now-samples[0].t>100) samples.shift();
+  if(!dragMode){ if(Math.abs(dy)<8 && Math.abs(dx)<8) return; dragMode = Math.abs(dy)>Math.abs(dx) ? 'v' : 'h'; if(dragMode==='v') track.classList.add('dragging'); }
+  if(dragMode!=='v') return;
+  const edge=(cur===0&&dy<0)||(cur===secs.length-1&&dy>0);
+  const off = edge ? -dy*0.35 : -dy;
+  setTrack(cur,off); paintStage(cur - off/innerHeight);
+  if(!edge && Math.abs(dy)>=innerHeight*0.30){ committed=true; track.classList.remove('dragging'); go(cur+(dy>0?1:-1)); }
+},{passive:true});
+window.addEventListener('touchend',e=>{ if(ty0===null) return;
+  const yEnd=e.changedTouches[0].clientY, dy=ty0-yEnd; ty0=null;
+  if(dragMode!=='v' || committed) return;
+  // velocidad de los últimos ~100 ms del gesto (px/ms)
+  const s0=samples[0], vel = s0 ? (s0.y-yEnd)/Math.max(1,performance.now()-s0.t) : 0;
+  track.classList.remove('dragging');
+  const edge=(cur===0&&dy<0)||(cur===secs.length-1&&dy>0);
+  if(!edge && !lock && Math.abs(dy)>40 && Math.abs(vel)>0.25 && Math.sign(vel)===Math.sign(dy)) go(cur+(dy>0?1:-1));
+  else { setTrack(cur,0); kickStage(); }   // vuelve a su lugar
+});
+window.addEventListener('touchcancel',()=>{ if(dragMode==='v'&&!committed){ track.classList.remove('dragging'); setTrack(cur,0); kickStage(); } ty0=null; });
 window.addEventListener('keydown',e=>{
   if(e.key==='Escape'){ if(viewer.classList.contains('open')) closeViewer(); return; }
   if(viewer.classList.contains('open')){ if(e.key==='ArrowLeft') showImg(curI-1); if(e.key==='ArrowRight') showImg(curI+1); return; }
@@ -793,6 +883,27 @@ function fitAll(){
   Object.values(GALS).forEach(g=>gLayout(g,true));
 }
 window.addEventListener('resize',()=>{ clearTimeout(window.__ft); window.__ft=setTimeout(fitAll,120); });
+
+/* ===== Regla de apellidos: Montoya Umaña nunca se separan; si no caben, Montoya U. ===== */
+function fitNames(){
+  const hdrA=$('.hdr-actions'), brand=$('.brand');
+  document.querySelectorAll('[data-fit]').forEach(box=>{
+    const mu=box.querySelector('.mu'); if(!mu) return;
+    mu.classList.remove('short');
+    const tooWide=()=>{
+      if(box.scrollWidth>box.clientWidth+1) return true;
+      if(box.classList.contains('brand-text')){ const r=box.getBoundingClientRect();
+        const a=hdrA&&hdrA.getBoundingClientRect(), b=brand&&brand.getBoundingClientRect();
+        if(a&&a.width&&r.right>a.left-4) return true; if(b&&b.width&&r.left<b.right+4) return true; }
+      const pr=box.parentElement&&box.parentElement.getBoundingClientRect(), r=box.getBoundingClientRect();
+      if(pr&&r.right>pr.right+1) return true;
+      // si el texto se partió en más renglones que el apellido abreviado, también se abrevia
+      return false; };
+    if(tooWide()) mu.classList.add('short');
+  });
+}
+fitNames(); window.addEventListener('resize',()=>{ clearTimeout(window.__fn); window.__fn=setTimeout(fitNames,80); });
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitNames);
 /* ===== Arranque ===== */
 makeGal('mega', PROJECTS.filter(p=>p.st==='dis'), false);
 makeGal('dev', PROJECTS.filter(p=>p.st==='dev'), true);
