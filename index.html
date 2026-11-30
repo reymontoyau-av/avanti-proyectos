@@ -886,7 +886,7 @@ window.addEventListener('touchend',e=>{ if(ty0===null) return;
 window.addEventListener('touchcancel',()=>{ if(dragMode==='v'&&!committed){ track.classList.remove('dragging'); setTrack(cur,0); kickStage(); } ty0=null; });
 window.addEventListener('keydown',e=>{
   if(e.key==='Escape'){ if(viewer.classList.contains('open')) closeViewer(); return; }
-  if(viewer.classList.contains('open')){ if(e.key==='ArrowLeft') showImg(curI-1); if(e.key==='ArrowRight') showImg(curI+1); return; }
+  if(viewer.classList.contains('open')){ if(e.key==='ArrowLeft') vStep(-1); if(e.key==='ArrowRight') vStep(1); return; }
   const g=Object.values(GALS).find(x=>x.sec===cur);
   if(g && e.key==='ArrowRight'){ gMove(g,1); return; } if(g && e.key==='ArrowLeft'){ gMove(g,-1); return; }
   if(['ArrowDown','PageDown',' '].includes(e.key)){ e.preventDefault(); go(cur+1); }
@@ -905,7 +905,13 @@ $('#btnFS').onclick=()=>toggleFS(document.documentElement);
    flechas del teclado. */
 const viewer=$('#viewer'), vimg=$('#vimg'), vcap=$('#vcap');
 let curP=null,curI=0,lastFocus=null;
-function showImg(i){ const g=GAL.g[curP.s]; curI=(i+g.length)%g.length; $('#vprev').hidden=$('#vnext').hidden=g.length<2;
+// Pasar de foto: al terminar las vistas de un proyecto sigue con el proyecto
+// siguiente (o anterior) del mismo carrusel, en bucle.
+function vStep(d){ const g=GAL.g[curP.s], j=curI+d;
+  if(j>=0 && j<g.length){ showImg(j); return; }
+  const list=PROJECTS.filter(p=>p.st===curP.st), k=list.indexOf(curP), np=list[(k+d+list.length)%list.length];
+  curP=np; showImg(d>0 ? 0 : GAL.g[np.s].length-1); }
+function showImg(i){ const g=GAL.g[curP.s]; curI=(i+g.length)%g.length; $('#vprev').hidden=$('#vnext').hidden=PROJECTS.filter(p=>p.st===curP.st).length<2 && g.length<2;
   vimg.classList.remove('in'); vcap.classList.remove('in');
   const src=g[curI], pre=new Image(); pre.src=src;
   const done=()=>{ vimg.src=src; vimg.alt=`${curP.n}, vista ${curI+1}`;
@@ -930,10 +936,10 @@ document.addEventListener('fullscreenchange',()=>{ if(!document.fullscreenElemen
 let vsx=null,vsy=0,vmoved=false;
 viewer.addEventListener('pointerdown',e=>{ vsx=e.clientX; vsy=e.clientY; vmoved=false; });
 viewer.addEventListener('pointerup',e=>{ if(vsx===null) return; const dx=e.clientX-vsx, dy=e.clientY-vsy; vsx=null;
-  if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy) && GAL.g[curP.s].length>1){ vmoved=true; showImg(curI+(dx<0?1:-1)); } });
+  if(Math.abs(dx)>40 && Math.abs(dx)>Math.abs(dy)){ vmoved=true; vStep(dx<0?1:-1); } });
 viewer.addEventListener('click',e=>{ if(vmoved){ vmoved=false; return; } if(e.target.closest('#vclose,.vnav')) return; closeViewer(); });
-$('#vprev').onclick=e=>{ e.stopPropagation(); showImg(curI-1); };
-$('#vnext').onclick=e=>{ e.stopPropagation(); showImg(curI+1); };
+$('#vprev').onclick=e=>{ e.stopPropagation(); vStep(-1); };
+$('#vnext').onclick=e=>{ e.stopPropagation(); vStep(1); };
 
 /* ===== Ajuste a pantalla: sin superposiciones en ningún tamaño ===== */
 function fitAll(){
