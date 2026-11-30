@@ -206,21 +206,24 @@ nav.top button[aria-current="true"]{color:#fff}
 .sp{display:grid;grid-template-rows:20px 17px 11px;justify-items:center;align-items:center;row-gap:3px;min-width:58px}
 .sp svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
 .sp .v{font-family:var(--t-body);font-weight:600;font-size:15px;color:#fff;line-height:1;white-space:nowrap}
+.sp.cl img.solo{grid-row:1 / span 2;height:24px;max-width:46px}
+.gcap .sp.cl img.solo{height:28px;max-width:54px}
+.vcap .sp.cl img.solo{height:32px;max-width:60px}
+.sp .v.nm{font-weight:500;font-size:.88em;letter-spacing:.01em}
 .sp .u{font-size:9.5px;letter-spacing:.14em;color:var(--slate);line-height:1;text-transform:uppercase}
-.sp.cl .lg{grid-row:1 / span 2;height:100%;display:flex;align-items:center}
-.sp.cl img{max-height:20px;max-width:64px;width:auto;filter:brightness(0) invert(1);opacity:.92}
+.sp.cl img{height:18px;max-width:40px;object-fit:contain;width:auto;filter:brightness(0) invert(1);opacity:.92}
 @media (min-width:721px){
   .gcap .specs{gap:clamp(22px,3vw,44px);margin-top:10px}
   .gcap .sp{grid-template-rows:24px 21px 12px;row-gap:4px;min-width:70px}
   .gcap .sp svg{width:22px;height:22px}
   .gcap .sp .v{font-size:19px}.gcap .sp .u{font-size:10.5px}
-  .gcap .sp.cl img{max-height:24px;max-width:82px}
+  .gcap .sp.cl img{height:22px;max-width:48px}
 }
 .vcap .specs{gap:clamp(28px,5vw,64px);margin-top:14px}
 .vcap .sp{grid-template-rows:26px 23px 13px;row-gap:5px}
 .vcap .sp svg{width:24px;height:24px}
 .vcap .sp .v{font-size:21px}.vcap .sp .u{font-size:11px}
-.vcap .sp.cl img{max-height:28px;max-width:96px}
+.vcap .sp.cl img{height:24px;max-width:52px}
 .vcap .vcount{display:block;margin-top:12px;font-size:12px;letter-spacing:.1em;color:var(--slate)}
 .gctrl{flex:none;display:flex;align-items:center;gap:10px;padding-top:12px}
 .gctrl .ib{width:38px;height:38px;color:var(--noche);border-color:rgba(84,90,96,.35)}
@@ -597,19 +600,20 @@ const PROJECTS = [
   {s:'entreguaduas', n:'Entreguaduas', u:760, c:'Constructora JYP', st:'dev', t:5, a:30000}
 ];
 /* Pie de foto con íconos: torres · apartamentos · área · logo del cliente */
-const CLIENT_LOGO={'Constructora Olize':'olize','Constructora Pranha Urbano':'pranha-urbano','Confort 80 Inversiones':'confort80','Constructora Berlín':'berlin','Constructora JYP':'jyp'};
+// Solo el símbolo de cada cliente (recortado del logo, sin el texto) + nombre corto
+const CLIENT_LOGO={'Constructora Olize':['olize','Olize'],'Constructora Pranha Urbano':['pranha-urbano','Pranha'],'Confort 80 Inversiones':['confort80','Confort 80'],'Constructora Berlín':['berlin','Berlín'],'Constructora JYP':['jyp','']}; // JYP: el logo son las letras, no se repite el nombre
 const fmtN=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 const ICO={
  t:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26.5c3-2 21-2 24 0"/><path d="M8 25V9l4-2 4 2v16"/><path d="M8 9l4 2 4-2M12 11v14"/><path d="M18 25V14l3-1.5 3 1.5v11"/><path d="M18 14l3 1.5 3-1.5M21 15.5V25"/></svg>',
  u:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="4" width="14" height="24" rx=".5"/><path d="M12 8h3v2.5h-3zM17 8h3v2.5h-3zM12 13h3v2.5h-3zM17 13h3v2.5h-3zM12 18h3v2.5h-3zM17 18h3v2.5h-3zM14.5 28v-4h3v4"/></svg>',
  a:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 17l11-6 15 5-11 7z"/><path d="M3 21l15 7M2 19.8l2 2.4M17 26.8l2 2.4"/><path d="M21.5 25.5l8-4.2M20.8 24l1.4 2.9M28.8 19.8l1.4 2.9"/></svg>'};
 function specsHTML(p){
-  const lg=CLIENT_LOGO[p.c], src=lg&&LOGOS[lg];
+  const lg=CLIENT_LOGO[p.c], src=lg&&`assets/clientes/simbolos/${lg[0]}.png`;
   return `<div class="specs" role="list">
    <div class="sp" role="listitem" aria-label="${p.t} ${p.t===1?'torre':'torres'}">${ICO.t}<span class="v">${p.t}</span><span class="u">${p.t===1?'Torre':'Torres'}</span></div>
    <div class="sp" role="listitem" aria-label="${p.u} apartamentos">${ICO.u}<span class="v">${p.u}</span><span class="u">Aptos</span></div>
    <div class="sp" role="listitem" aria-label="Más de ${fmtN(p.a)} metros cuadrados">${ICO.a}<span class="v">+${fmtN(p.a)}</span><span class="u">M²</span></div>
-   <div class="sp cl" role="listitem" aria-label="Cliente: ${p.c}"><span class="lg">${src?`<img src="${src}" alt="${p.c}">`:`<span class="v">${p.c}</span>`}</span><span class="u">Cliente</span></div>
+   <div class="sp cl" role="listitem" aria-label="Cliente: ${p.c}">${src&&lg[1]===''?`<img class="solo" src="${src}" alt="">`:`${src?`<img src="${src}" alt="">`:'<span></span>'}<span class="v nm">${lg?lg[1]:p.c}</span>`}<span class="u">Cliente</span></div>
   </div>`;
 }
 const CLIENTS = [{n:'Constructora Olize',f:'olize',h:1.15},{n:'Pranha Urbano',f:'pranha-urbano',h:.7},{n:'Constructora Berlín',f:'berlin',h:.9},{n:'Constructora JYP',f:'jyp',h:1},{n:'Quatrum',f:'quatrum',h:.9},{n:'Confort 80 Inversiones',f:'confort80',h:1},{n:'Perfek Constructora',f:'perfek',h:1.35},{n:'Hungría Constructora',f:'hungria',h:1.5},{n:'Bello Horizonte',f:'bello-horizonte',h:1.2},{n:'EG&D Constructora',f:'egd',h:.95},{n:'Millán & Asociados',f:'millan',h:.85},{n:'Trano S.A.S.',f:'trano',h:1.15}];
