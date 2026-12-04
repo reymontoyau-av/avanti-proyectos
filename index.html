@@ -206,7 +206,7 @@ nav.top button[aria-current="true"]{color:#fff}
 .sp{display:grid;grid-template-rows:auto auto auto;justify-items:center;align-items:start;row-gap:5px;min-width:58px}
 .sp .bd{--cut:#fff;width:38px;height:38px;background:#fff;color:var(--noche);display:grid;place-items:center;border-radius:50%!important;box-shadow:0 2px 10px rgba(5,8,15,.45)}
 .sp .bd svg{width:24px;height:24px;display:block}
-.sp .bd .f{fill:currentColor}.sp .bd .c{fill:var(--cut)}.sp .bd .g{fill:var(--oro)}
+.sp .bd .f{fill:currentColor}.sp .bd .c{fill:var(--cut)}
 .sp .bd img{width:68%;height:68%;object-fit:contain;filter:brightness(0);opacity:.92}
 .sp .bd .ini{font-family:var(--t-body);font-weight:600;font-size:18px;line-height:1}
 .sp .v{font-family:var(--t-body);font-weight:600;font-size:17px;color:#fff;line-height:1.05;white-space:nowrap;margin-top:3px;text-shadow:0 1px 6px rgba(5,8,15,.6)}
@@ -618,14 +618,14 @@ const PROJECTS = [
 // Solo el símbolo de cada cliente (recortado del logo, sin el texto) + nombre corto
 const CLIENT_LOGO={'Constructora Olize':['olize','Olize'],'Constructora Pranha Urbano':['pranha-urbano','Pranha'],'Confort 80 Inversiones':['confort80','Confort 80'],'Constructora Berlín':['berlin','Berlín'],'Constructora JYP':['jyp','']}; // JYP: el logo son las letras, no se repite el nombre
 const fmtN=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
-/* Íconos: pictograma sólido (clase f = trazo del símbolo, c = calado, g = acento dorado). Se dibujan dentro de una insignia circular. */
+/* Íconos: pictograma sólido (clase f = trazo del símbolo, c = calado). Se dibujan dentro de una insignia circular. */
 const R=(x,y,w,h,c)=>`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
 const SVG=b=>`<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">${b}</svg>`;
 const ICO={
  // Torres: dos torres de distinta altura con franjas de balcón (como las de Makalú)
  t:SVG(R(9.6,2,1.8,3.2,'f')+R(5,5,11,23,'f')+R(18,11,9,17,'f')+R(3,28,26,2.4,'f')+[8,12,16,20,24].map(y=>R(7,y,7,1.7,'c')).join('')+[14.5,18.5,22.5].map(y=>R(20,y,5,1.7,'c')).join('')),
- // Apartamentos: fachada con retícula de unidades y una resaltada en dorado
- u:SVG(R(5,3,22,25,'f')+R(3,28,26,2.4,'f')+[6,11.2,16.4,21.6].map((y,r)=>[8,14.2,20.4].map((x,c)=>R(x,y,3.6,3.6,(r===1&&c===1)?'g':'c')).join('')).join('')),
+ // Apartamentos: fachada con retícula de unidades
+ u:SVG(R(5,3,22,25,'f')+R(3,28,26,2.4,'f')+[6,11.2,16.4,21.6].map((y,r)=>[8,14.2,20.4].map((x,c)=>R(x,y,3.6,3.6,'c')).join('')).join('')),
  // Metros cuadrados: planta con tabiques y cotas de ancho y largo
  a:SVG(R(11,11,17,17,'f')+R(18.2,11,1.5,9.6,'c')+R(18.2,19.1,9.8,1.5,'c')+R(11,5.8,17,1.4,'f')+R(5.8,11,1.4,17,'f')+'<path class="f" d="M11 6.5l3.2-2.4v4.8zM28 6.5l-3.2-2.4v4.8zM6.5 11l-2.4 3.2h4.8zM6.5 28l-2.4-3.2h4.8z"/>')
 };
