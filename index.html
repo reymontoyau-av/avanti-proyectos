@@ -627,11 +627,11 @@ const ICO={
  // Torres: dos torres de distinta altura con franjas de balcón, sobre una línea de suelo
  t:ISVG('<rect x="9" y="5" width="13" height="34"/><rect x="26" y="15" width="13" height="24"/><rect x="5" y="39.5" width="38" height="3.5"/>'
    +[9.5,15,20.5,26,31.5].map(y=>ICUT(12,y,7,2.4)).join('')+[19.5,25,30.5].map(y=>ICUT(29,y,7,2.4)).join('')),
- // Apartamentos: edificio con retícula de ventanas y puerta
+ // Apartamentos: edificio con retícula de ventanas
  u:ISVG('<rect x="11" y="4" width="26" height="36"/><rect x="7" y="40" width="34" height="3.5"/>'
-   +[8,15,22,29].map(y=>[15,21.5,28].map(x=>ICUT(x,y,5,4.6)).join('')).join('')+ICUT(21.5,34,5,6)),
+   +[8,15,22,29].map(y=>[15,21.5,28].map(x=>ICUT(x,y,5,4.6)).join('')).join('')),
  // Metros cuadrados: cuadrado negro con m² calado
- a:ISVG('<rect x="7" y="7" width="34" height="34"/><text x="24" y="30.5" text-anchor="middle" fill="#fff" font-family="Poppins,system-ui,sans-serif" font-weight="600" font-size="15">m²</text>')
+ a:ISVG('<rect x="7" y="7" width="34" height="34"/><text x="23.75" y="29.35" text-anchor="middle" fill="#fff" font-family="Poppins,system-ui,sans-serif" font-weight="600" font-size="15">m²</text>')
 };
 function specsHTML(p){
   const lg=CLIENT_LOGO[p.c], src=lg&&`assets/clientes/simbolos/${lg[0]}.png`;
