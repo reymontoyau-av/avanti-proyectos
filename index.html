@@ -204,11 +204,11 @@ nav.top button[aria-current="true"]{color:#fff}
 /* Pie de foto con datos: insignia circular blanca sin borde (excepción a las esquinas rectas de la web) + pictograma sólido (torres · aptos · m² · cliente) */
 .specs{display:flex;justify-content:center;align-items:flex-start;gap:clamp(12px,3vw,40px);margin-top:10px}
 .sp{display:grid;grid-template-rows:auto auto auto;justify-items:center;align-items:start;row-gap:5px;min-width:58px}
-.sp .bd{--cut:#fff;width:38px;height:38px;background:#fff;color:#000;display:grid;place-items:center;border-radius:50%!important;box-shadow:0 2px 10px rgba(5,8,15,.45)}
-.sp .bd svg{width:26px;height:26px;display:block;overflow:visible}
+.sp .bd{width:22px;height:22px;background:#fff;color:#000;display:grid;place-items:center;border-radius:50%!important;box-shadow:0 1px 6px rgba(5,8,15,.45)}
+.sp .bd svg{width:74%;height:74%;display:block;overflow:visible}
 .sp .bd svg{fill:#000}
-.sp .bd img{width:68%;height:68%;object-fit:contain;filter:brightness(0);opacity:.92}
-.sp .bd .ini{font-family:var(--t-body);font-weight:600;font-size:18px;line-height:1}
+.sp .bd img{width:70%;height:70%;object-fit:contain;filter:brightness(0);opacity:.92}
+.sp .bd .ini{font-family:var(--t-body);font-weight:600;font-size:11px;line-height:1}
 .sp .v{font-family:var(--t-body);font-weight:600;font-size:17px;color:#fff;line-height:1.05;white-space:nowrap;margin-top:3px;text-shadow:0 1px 6px rgba(5,8,15,.6)}
 .sp{--vh:20px}
 .sp .v{display:flex;align-items:center;height:var(--vh)}
@@ -217,16 +217,14 @@ nav.top button[aria-current="true"]{color:#fff}
 @media (min-width:721px){
   .gcap .specs{gap:clamp(22px,3vw,44px);margin-top:12px}
   .gcap .sp{min-width:0;row-gap:6px}
-  .gcap .sp .bd{width:46px;height:46px}
-  .gcap .sp .bd svg{width:32px;height:32px}
-  .gcap .sp .bd .ini{font-size:21px}
+  .gcap .sp .bd{width:24px;height:24px}
+  .gcap .sp .bd .ini{font-size:12px}
   .gcap .sp{--vh:26px}.gcap .sp .v{font-size:21px}.gcap .sp .u{font-size:11px}
 }
 .vcap .specs{gap:clamp(28px,5vw,64px);margin-top:16px}
 .vcap .sp{row-gap:7px}
-.vcap .sp .bd{width:54px;height:54px}
-.vcap .sp .bd svg{width:37px;height:37px}
-.vcap .sp .bd .ini{font-size:24px}
+.vcap .sp .bd{width:30px;height:30px}
+.vcap .sp .bd .ini{font-size:15px}
 .vcap .sp{--vh:30px}.vcap .sp .v{font-size:24px}.vcap .sp .u{font-size:12px}
 .vcap .sp .v.nm{font-size:18px}
 .vcap .vcount{display:block;margin-top:12px;font-size:12px;letter-spacing:.1em;color:var(--slate)}
@@ -381,8 +379,8 @@ nav.top button[aria-current="true"]{color:#fff}
   .gcap{padding:22px 8px 8px}
   .gcap h3{font-size:16px}
   .gcap .meta{font-size:11px;gap:8px}
-  .specs{gap:clamp(8px,3.4vw,14px)}.sp{min-width:0}.sp .bd{width:clamp(28px,8.6vw,34px);height:clamp(28px,8.6vw,34px)}.sp .bd svg{width:66%;height:66%}.sp .bd .ini{font-size:16px}.sp .v{font-size:clamp(12.5px,4vw,15.5px)}.sp .v.nm{font-size:clamp(11.5px,3.6vw,14.5px)}.sp .u{font-size:clamp(9px,2.7vw,10px);letter-spacing:.08em}
-  .vcap .specs{gap:10px}.vcap .sp{min-width:0;--vh:26px}.vcap .sp .bd{width:44px;height:44px}.vcap .sp .bd svg{width:30px;height:30px}.vcap .sp .v{font-size:19px}.vcap .sp .v.nm{font-size:15px}.vcap .sp .u{font-size:10.5px;letter-spacing:.1em}
+  .specs{gap:clamp(8px,3.4vw,14px)}.sp{min-width:0}.sp .bd{width:20px;height:20px}.sp .bd .ini{font-size:10px}.sp .v{font-size:clamp(12.5px,4vw,15.5px)}.sp .v.nm{font-size:clamp(11.5px,3.6vw,14.5px)}.sp .u{font-size:clamp(9px,2.7vw,10px);letter-spacing:.08em}
+  .vcap .specs{gap:10px}.vcap .sp{min-width:0;--vh:26px}.vcap .sp .bd{width:22px;height:22px}.vcap .sp .v{font-size:19px}.vcap .sp .v.nm{font-size:15px}.vcap .sp .u{font-size:10.5px;letter-spacing:.1em}
   .gctrl{padding-top:8px;gap:6px}
   .about{grid-template-columns:1fr;grid-template-rows:auto minmax(150px,1fr);gap:12px;flex:1 0 auto}
   .about-txt{justify-content:flex-start}
@@ -631,7 +629,7 @@ const ICO={
  u:ISVG('<rect x="11" y="4" width="26" height="36"/><rect x="7" y="40" width="34" height="3.5"/>'
    +[8,15,22,29].map(y=>[15,21.5,28].map(x=>ICUT(x,y,5,4.6)).join('')).join('')),
  // Metros cuadrados: cuadrado negro con m² calado (centrado óptico: la «m» pesa más que el «²»)
- a:ISVG('<rect x="7" y="7" width="34" height="34"/><text x="24.27" y="28.73" text-anchor="middle" fill="#fff" font-family="Poppins,system-ui,sans-serif" font-weight="600" font-size="15">m²</text>')
+ a:ISVG('<rect x="5" y="5" width="38" height="38"/><text x="24.31" y="30.7" text-anchor="middle" fill="#fff" font-family="Poppins,system-ui,sans-serif" font-weight="600" font-size="21">m²</text>')
 };
 function specsHTML(p){
   const lg=CLIENT_LOGO[p.c], src=lg&&`assets/clientes/simbolos/${lg[0]}.png`;
