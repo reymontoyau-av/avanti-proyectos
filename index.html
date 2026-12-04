@@ -630,8 +630,8 @@ const ICO={
  // Apartamentos: edificio con retícula de ventanas
  u:ISVG('<rect x="11" y="4" width="26" height="36"/><rect x="7" y="40" width="34" height="3.5"/>'
    +[8,15,22,29].map(y=>[15,21.5,28].map(x=>ICUT(x,y,5,4.6)).join('')).join('')),
- // Metros cuadrados: cuadrado negro con m² calado
- a:ISVG('<rect x="7" y="7" width="34" height="34"/><text x="23.75" y="29.35" text-anchor="middle" fill="#fff" font-family="Poppins,system-ui,sans-serif" font-weight="600" font-size="15">m²</text>')
+ // Metros cuadrados: cuadrado negro con m² calado (centrado óptico: la «m» pesa más que el «²»)
+ a:ISVG('<rect x="7" y="7" width="34" height="34"/><text x="24.27" y="28.73" text-anchor="middle" fill="#fff" font-family="Poppins,system-ui,sans-serif" font-weight="600" font-size="15">m²</text>')
 };
 function specsHTML(p){
   const lg=CLIENT_LOGO[p.c], src=lg&&`assets/clientes/simbolos/${lg[0]}.png`;
