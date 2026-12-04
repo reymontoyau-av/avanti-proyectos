@@ -201,29 +201,34 @@ nav.top button[aria-current="true"]{color:#fff}
 .gcap h3{font-size:clamp(17px,1.5vw,21px);color:#fff}
 .gcap .meta{display:flex;gap:14px;color:var(--niebla);font-size:12.5px;flex-wrap:wrap;justify-content:center;transition:opacity .4s ease .35s}
 .gcap .meta.hide{opacity:0;transition:none}
-/* Pie de foto con íconos (variante A: título arriba, íconos abajo) */
-.specs{display:flex;justify-content:center;gap:clamp(14px,3vw,40px);margin-top:8px}
-.sp{display:grid;grid-template-rows:20px 17px 11px;justify-items:center;align-items:center;row-gap:3px;min-width:58px}
-.sp svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
-.sp .v{font-family:var(--t-body);font-weight:600;font-size:15px;color:#fff;line-height:1;white-space:nowrap}
-.sp.cl img.solo{grid-row:1 / span 2;height:18px;max-width:36px}
-.gcap .sp.cl img.solo{height:22px;max-width:42px}
-.vcap .sp.cl img.solo{height:25px;max-width:48px}
-.sp .v.nm{font-weight:500;font-size:.88em;letter-spacing:.01em}
-.sp .u{font-size:9.5px;letter-spacing:.14em;color:var(--slate);line-height:1;text-transform:uppercase}
-.sp.cl img{height:18px;max-width:40px;object-fit:contain;width:auto;filter:brightness(0) invert(1);opacity:.92}
+/* Pie de foto con datos: insignia circular blanca sin borde (excepción a las esquinas rectas de la web) + pictograma sólido (torres · aptos · m² · cliente) */
+.specs{display:flex;justify-content:center;align-items:flex-start;gap:clamp(12px,3vw,40px);margin-top:10px}
+.sp{display:grid;grid-template-rows:auto auto auto;justify-items:center;align-items:start;row-gap:5px;min-width:58px}
+.sp .bd{--cut:#fff;width:38px;height:38px;background:#fff;color:var(--noche);display:grid;place-items:center;border-radius:50%!important;box-shadow:0 2px 10px rgba(5,8,15,.45)}
+.sp .bd svg{width:24px;height:24px;display:block}
+.sp .bd .f{fill:currentColor}.sp .bd .c{fill:var(--cut)}.sp .bd .g{fill:var(--oro)}
+.sp .bd img{width:68%;height:68%;object-fit:contain;filter:brightness(0);opacity:.92}
+.sp .bd .ini{font-family:var(--t-body);font-weight:600;font-size:18px;line-height:1}
+.sp .v{font-family:var(--t-body);font-weight:600;font-size:17px;color:#fff;line-height:1.05;white-space:nowrap;margin-top:3px;text-shadow:0 1px 6px rgba(5,8,15,.6)}
+.sp{--vh:20px}
+.sp .v{display:flex;align-items:center;height:var(--vh)}
+.sp .v.nm{font-weight:500;letter-spacing:.01em}
+.sp .u{font-size:10.5px;font-weight:500;letter-spacing:.14em;color:var(--niebla);line-height:1;text-transform:uppercase;text-shadow:0 1px 6px rgba(5,8,15,.6)}
 @media (min-width:721px){
-  .gcap .specs{gap:clamp(22px,3vw,44px);margin-top:10px}
-  .gcap .sp{grid-template-rows:24px 21px 12px;row-gap:4px;min-width:70px}
-  .gcap .sp svg{width:22px;height:22px}
-  .gcap .sp .v{font-size:19px}.gcap .sp .u{font-size:10.5px}
-  .gcap .sp.cl img{height:22px;max-width:48px}
+  .gcap .specs{gap:clamp(22px,3vw,44px);margin-top:12px}
+  .gcap .sp{min-width:0;row-gap:6px}
+  .gcap .sp .bd{width:46px;height:46px}
+  .gcap .sp .bd svg{width:29px;height:29px}
+  .gcap .sp .bd .ini{font-size:21px}
+  .gcap .sp{--vh:26px}.gcap .sp .v{font-size:21px}.gcap .sp .u{font-size:11px}
 }
-.vcap .specs{gap:clamp(28px,5vw,64px);margin-top:14px}
-.vcap .sp{grid-template-rows:26px 23px 13px;row-gap:5px}
-.vcap .sp svg{width:24px;height:24px}
-.vcap .sp .v{font-size:21px}.vcap .sp .u{font-size:11px}
-.vcap .sp.cl img{height:24px;max-width:52px}
+.vcap .specs{gap:clamp(28px,5vw,64px);margin-top:16px}
+.vcap .sp{row-gap:7px}
+.vcap .sp .bd{width:54px;height:54px}
+.vcap .sp .bd svg{width:34px;height:34px}
+.vcap .sp .bd .ini{font-size:24px}
+.vcap .sp{--vh:30px}.vcap .sp .v{font-size:24px}.vcap .sp .u{font-size:12px}
+.vcap .sp .v.nm{font-size:18px}
 .vcap .vcount{display:block;margin-top:12px;font-size:12px;letter-spacing:.1em;color:var(--slate)}
 .gctrl{flex:none;display:flex;align-items:center;gap:10px;padding-top:12px}
 .gctrl .ib{width:38px;height:38px;color:var(--noche);border-color:rgba(84,90,96,.35)}
@@ -376,7 +381,8 @@ nav.top button[aria-current="true"]{color:#fff}
   .gcap{padding:22px 8px 8px}
   .gcap h3{font-size:16px}
   .gcap .meta{font-size:11px;gap:8px}
-  .specs{gap:6px}.sp{min-width:54px}
+  .specs{gap:clamp(4px,1.6vw,10px)}.sp{min-width:0}.sp .bd{width:clamp(28px,8.6vw,34px);height:clamp(28px,8.6vw,34px)}.sp .bd svg{width:62%;height:62%}.sp .bd .ini{font-size:16px}.sp .v{font-size:clamp(12.5px,4vw,15.5px)}.sp .v.nm{font-size:clamp(11.5px,3.6vw,14.5px)}.sp .u{font-size:clamp(9px,2.7vw,10px);letter-spacing:.08em}
+  .vcap .specs{gap:10px}.vcap .sp{min-width:0;--vh:26px}.vcap .sp .bd{width:44px;height:44px}.vcap .sp .bd svg{width:28px;height:28px}.vcap .sp .v{font-size:19px}.vcap .sp .v.nm{font-size:15px}.vcap .sp .u{font-size:10.5px;letter-spacing:.1em}
   .gctrl{padding-top:8px;gap:6px}
   .about{grid-template-columns:1fr;grid-template-rows:auto minmax(150px,1fr);gap:12px;flex:1 0 auto}
   .about-txt{justify-content:flex-start}
@@ -612,17 +618,26 @@ const PROJECTS = [
 // Solo el símbolo de cada cliente (recortado del logo, sin el texto) + nombre corto
 const CLIENT_LOGO={'Constructora Olize':['olize','Olize'],'Constructora Pranha Urbano':['pranha-urbano','Pranha'],'Confort 80 Inversiones':['confort80','Confort 80'],'Constructora Berlín':['berlin','Berlín'],'Constructora JYP':['jyp','']}; // JYP: el logo son las letras, no se repite el nombre
 const fmtN=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+/* Íconos: pictograma sólido (clase f = trazo del símbolo, c = calado, g = acento dorado). Se dibujan dentro de una insignia circular. */
+const R=(x,y,w,h,c)=>`<rect class="${c}" x="${x}" y="${y}" width="${w}" height="${h}"/>`;
+const SVG=b=>`<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false">${b}</svg>`;
 const ICO={
- t:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26.5c3-2 21-2 24 0"/><path d="M8 25V9l4-2 4 2v16"/><path d="M8 9l4 2 4-2M12 11v14"/><path d="M18 25V14l3-1.5 3 1.5v11"/><path d="M18 14l3 1.5 3-1.5M21 15.5V25"/></svg>',
- u:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="4" width="14" height="24" rx=".5"/><path d="M12 8h3v2.5h-3zM17 8h3v2.5h-3zM12 13h3v2.5h-3zM17 13h3v2.5h-3zM12 18h3v2.5h-3zM17 18h3v2.5h-3zM14.5 28v-4h3v4"/></svg>',
- a:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 17l11-6 15 5-11 7z"/><path d="M3 21l15 7M2 19.8l2 2.4M17 26.8l2 2.4"/><path d="M21.5 25.5l8-4.2M20.8 24l1.4 2.9M28.8 19.8l1.4 2.9"/></svg>'};
+ // Torres: dos torres de distinta altura con franjas de balcón (como las de Makalú)
+ t:SVG(R(9.6,2,1.8,3.2,'f')+R(5,5,11,23,'f')+R(18,11,9,17,'f')+R(3,28,26,2.4,'f')+[8,12,16,20,24].map(y=>R(7,y,7,1.7,'c')).join('')+[14.5,18.5,22.5].map(y=>R(20,y,5,1.7,'c')).join('')),
+ // Apartamentos: fachada con retícula de unidades y una resaltada en dorado
+ u:SVG(R(5,3,22,25,'f')+R(3,28,26,2.4,'f')+[6,11.2,16.4,21.6].map((y,r)=>[8,14.2,20.4].map((x,c)=>R(x,y,3.6,3.6,(r===1&&c===1)?'g':'c')).join('')).join('')),
+ // Metros cuadrados: planta con tabiques y cotas de ancho y largo
+ a:SVG(R(11,11,17,17,'f')+R(18.2,11,1.5,9.6,'c')+R(18.2,19.1,9.8,1.5,'c')+R(11,5.8,17,1.4,'f')+R(5.8,11,1.4,17,'f')+'<path class="f" d="M11 6.5l3.2-2.4v4.8zM28 6.5l-3.2-2.4v4.8zM6.5 11l-2.4 3.2h4.8zM6.5 28l-2.4-3.2h4.8z"/>')
+};
 function specsHTML(p){
   const lg=CLIENT_LOGO[p.c], src=lg&&`assets/clientes/simbolos/${lg[0]}.png`;
+  const nm=(lg&&lg[1])||p.c.replace(/^Constructora\s+/,'');
+  const bd=src?`<img src="${src}" alt="">`:`<b class="ini" aria-hidden="true">${nm.charAt(0)}</b>`;
   return `<div class="specs" role="list">
-   <div class="sp" role="listitem" aria-label="${p.t} ${p.t===1?'torre':'torres'}">${ICO.t}<span class="v">${p.t}</span><span class="u">${p.t===1?'Torre':'Torres'}</span></div>
-   <div class="sp" role="listitem" aria-label="${p.u} apartamentos">${ICO.u}<span class="v">${p.u}</span><span class="u">Aptos</span></div>
-   <div class="sp" role="listitem" aria-label="Más de ${fmtN(p.a)} metros cuadrados">${ICO.a}<span class="v">+${fmtN(p.a)}</span><span class="u">M²</span></div>
-   <div class="sp cl" role="listitem" aria-label="Cliente: ${p.c}">${src&&lg[1]===''?`<img class="solo" src="${src}" alt="">`:`${src?`<img src="${src}" alt="">`:'<span></span>'}<span class="v nm">${lg?lg[1]:p.c}</span>`}<span class="u">Cliente</span></div>
+   <div class="sp" role="listitem" aria-label="${p.t} ${p.t===1?'torre':'torres'}"><span class="bd">${ICO.t}</span><span class="v">${p.t}</span><span class="u">${p.t===1?'Torre':'Torres'}</span></div>
+   <div class="sp" role="listitem" aria-label="${p.u} apartamentos"><span class="bd">${ICO.u}</span><span class="v">${p.u}</span><span class="u">Aptos</span></div>
+   <div class="sp" role="listitem" aria-label="Más de ${fmtN(p.a)} metros cuadrados"><span class="bd">${ICO.a}</span><span class="v">+${fmtN(p.a)}</span><span class="u">M²</span></div>
+   <div class="sp cl" role="listitem" aria-label="Cliente: ${p.c}"><span class="bd">${bd}</span><span class="v nm">${nm}</span><span class="u">Cliente</span></div>
   </div>`;
 }
 const CLIENTS = [{n:'Constructora Olize',f:'olize',h:1.15},{n:'Pranha Urbano',f:'pranha-urbano',h:.7},{n:'Constructora Berlín',f:'berlin',h:.9},{n:'Constructora JYP',f:'jyp',h:1},{n:'Quatrum',f:'quatrum',h:.9},{n:'Confort 80 Inversiones',f:'confort80',h:1},{n:'Perfek Constructora',f:'perfek',h:1.35},{n:'Hungría Constructora',f:'hungria',h:1.5},{n:'Bello Horizonte',f:'bello-horizonte',h:1.2},{n:'EG&D Constructora',f:'egd',h:.95},{n:'Millán & Asociados',f:'millan',h:.85},{n:'Trano S.A.S.',f:'trano',h:1.15}];
