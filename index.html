@@ -206,8 +206,7 @@ nav.top button[aria-current="true"]{color:#fff}
 .sp{display:grid;grid-template-rows:auto auto auto;justify-items:center;align-items:start;row-gap:5px;min-width:58px}
 .sp .bd{--cut:#fff;width:38px;height:38px;background:#fff;color:#000;display:grid;place-items:center;border-radius:50%!important;box-shadow:0 2px 10px rgba(5,8,15,.45)}
 .sp .bd svg{width:26px;height:26px;display:block;overflow:visible}
-.sp .bd .f{fill:currentColor}.sp .bd .s{fill:none;stroke:currentColor;stroke-width:1.1}
-.sp .bd .fl{fill:#000;stroke:#000;stroke-width:.6;stroke-linejoin:round}.sp .bd .fr,.sp .bd .ft{fill:#fff;stroke:#000;stroke-width:.7;stroke-linejoin:round}.sp .bd .wl{fill:#fff}.sp .bd .wr{fill:#000}
+.sp .bd svg{fill:#000}
 .sp .bd img{width:68%;height:68%;object-fit:contain;filter:brightness(0);opacity:.92}
 .sp .bd .ini{font-family:var(--t-body);font-weight:600;font-size:18px;line-height:1}
 .sp .v{font-family:var(--t-body);font-weight:600;font-size:17px;color:#fff;line-height:1.05;white-space:nowrap;margin-top:3px;text-shadow:0 1px 6px rgba(5,8,15,.6)}
@@ -382,7 +381,7 @@ nav.top button[aria-current="true"]{color:#fff}
   .gcap{padding:22px 8px 8px}
   .gcap h3{font-size:16px}
   .gcap .meta{font-size:11px;gap:8px}
-  .specs{gap:clamp(4px,1.6vw,10px)}.sp{min-width:0}.sp .bd{width:clamp(28px,8.6vw,34px);height:clamp(28px,8.6vw,34px)}.sp .bd svg{width:66%;height:66%}.sp .bd .ini{font-size:16px}.sp .v{font-size:clamp(12.5px,4vw,15.5px)}.sp .v.nm{font-size:clamp(11.5px,3.6vw,14.5px)}.sp .u{font-size:clamp(9px,2.7vw,10px);letter-spacing:.08em}
+  .specs{gap:clamp(8px,3.4vw,14px)}.sp{min-width:0}.sp .bd{width:clamp(28px,8.6vw,34px);height:clamp(28px,8.6vw,34px)}.sp .bd svg{width:66%;height:66%}.sp .bd .ini{font-size:16px}.sp .v{font-size:clamp(12.5px,4vw,15.5px)}.sp .v.nm{font-size:clamp(11.5px,3.6vw,14.5px)}.sp .u{font-size:clamp(9px,2.7vw,10px);letter-spacing:.08em}
   .vcap .specs{gap:10px}.vcap .sp{min-width:0;--vh:26px}.vcap .sp .bd{width:44px;height:44px}.vcap .sp .bd svg{width:30px;height:30px}.vcap .sp .v{font-size:19px}.vcap .sp .v.nm{font-size:15px}.vcap .sp .u{font-size:10.5px;letter-spacing:.1em}
   .gctrl{padding-top:8px;gap:6px}
   .about{grid-template-columns:1fr;grid-template-rows:auto minmax(150px,1fr);gap:12px;flex:1 0 auto}
@@ -620,41 +619,19 @@ const PROJECTS = [
 const CLIENT_LOGO={'Constructora Olize':['olize','Olize'],'Constructora Pranha Urbano':['pranha-urbano','Pranha',-2.9],'Confort 80 Inversiones':['confort80','Confort 80'],'Constructora Berlín':['berlin','Berlín'],'Constructora JYP':['jyp','']}; // JYP: el logo son las letras, no se repite el nombre
 const fmtN=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 /* Íconos: pictograma sólido (clase f = trazo del símbolo, c = calado). Se dibujan dentro de una insignia circular. */
-/* Íconos 3D isométricos (30°) en blanco y negro puros, sin grises: cara izquierda negra sólida, cara derecha y superior blancas con contorno negro
-   (fl / fr / ft); ventanas invertidas (wl blancas sobre lo negro, wr negras sobre lo blanco). Se muestran dentro de una insignia circular blanca. */
-const IK=.866,IHF=.5,If2=n=>+n.toFixed(2);
-const IPL=(pts,c)=>`<polygon class="${c}" points="${pts.map(q=>If2(q[0])+','+If2(q[1])).join(' ')}"/>`;
-// caja isométrica: vértice frontal-inferior (x,y); a = fondo hacia la izquierda, b = hacia la derecha, h = altura
-const IBOX=(x,y,a,b,h)=>{const P=[x,y],L=[x-a*IK,y-a*IHF],R=[x+b*IK,y-b*IHF],B=[x+(b-a)*IK,y-(a+b)*IHF],U=q=>[q[0],q[1]-h];
-  return IPL([U(L),U(P),U(R),U(B)],'ft')+IPL([L,P,U(P),U(L)],'fl')+IPL([P,R,U(R),U(P)],'fr');};
-// punto sobre la cara izquierda / derecha de una caja: u a lo largo de la base (0-1), v en altura (0-1)
-const IFL=(x,y,a,h)=>(u,v)=>[x-u*a*IK,y-u*a*IHF-v*h];
-const IFR=(x,y,b,h)=>(u,v)=>[x+u*b*IK,y-u*b*IHF-v*h];
-const IQD=(f,u0,v0,u1,v1,c)=>IPL([f(u0,v0),f(u1,v0),f(u1,v1),f(u0,v1)],c);
-const IARW=(p,q)=>{const dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy),ux=dx/l,uy=dy/l,nx=-uy,ny=ux,hl=2.2,hw=1.1;
-  const hd=(e,s)=>`M${If2(e[0])} ${If2(e[1])}L${If2(e[0]-s*ux*hl+nx*hw)} ${If2(e[1]-s*uy*hl+ny*hw)}L${If2(e[0]-s*ux*hl-nx*hw)} ${If2(e[1]-s*uy*hl-ny*hw)}z`;
-  return `<path class="s" d="M${If2(p[0])} ${If2(p[1])}L${If2(q[0])} ${If2(q[1])}"/><path class="f" d="${hd(q,1)}${hd(p,-1)}"/>`;};
-// sc: escala para llenar la insignia; dx,dy: ajuste óptico (unidades del viewBox) para centrar el peso visual del dibujo
-const ISVG=(b,sc=1,dx=0,dy=0)=>`<svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><g transform="translate(${dx} ${dy}) translate(16 16) scale(${sc}) translate(-16 -16)">${b}</g></svg>`;
-// Torre con base (zócalo) y franjas de balcón en sus dos caras visibles
-const ITORRE=(x,y,sz,h,n)=>{const fl=IFL(x,y,sz,h),fr=IFR(x,y,sz,h);let w='';
-  for(let i=0;i<n;i++){const v=.1+i*(.8/(n-1)),t=1/h;w+=IQD(fl,.14,v,.86,v+t,'wl')+IQD(fr,.14,v,.86,v+t,'wr');}
-  return IBOX(x,y+1.2,sz+1.2,sz+1.2,1.2)+IBOX(x,y,sz,sz,h)+w;};
-// Planta en maqueta: losa con muros bajos, tabique y cotas en las aristas frontales
-const IPLANTA=(()=>{const x=16,y=25.5,s=10,hs=2,hw=3.2,t=1,Py=y-hs;
-  const T=(u,v)=>[x+(v-u)*s*IK,Py-(u+v)*s*IHF];
-  const o1=T(1-t/s,0),o2=T(0,1-t/s),o3=T(.4,.5-t/(2*s));
-  const L=[x-s*IK,y-s*IHF],R=[x+s*IK,y-s*IHF],off=2.1;
-  return IBOX(x,y,s,s,hs)+IBOX(o1[0],o1[1],t,s,hw)+IBOX(o2[0],o2[1],s,t,hw)+IBOX(o3[0],o3[1],.6*s,t,hw)
-   +IARW([x-IHF*off,y+IK*off],[L[0]-IHF*off,L[1]+IK*off])+IARW([x+IHF*off,y+IK*off],[R[0]+IHF*off,R[1]+IK*off]);})();
+/* Íconos de datos · Alternativa A "Silueta sólida" (pauta de los íconos del Mazda): elevación frontal plana rellena en negro
+   con calados blancos, dentro de una insignia circular blanca. Solo blanco y negro. */
+const ISVG=b=>`<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">${b}</svg>`;
+const ICUT=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/>`;
 const ICO={
- // Torres: dos torres de distinta altura con franjas de balcón (como las de Makalú)
- t:ISVG(ITORRE(11.5,25,5.2,17,6)+ITORRE(22,27.5,4.6,10,4),1.02,.2,-1.2),
- // Apartamentos: un bloque con retícula de ventanas en sus dos fachadas
- u:ISVG(IBOX(16,28.2,8.4,8.4,1.2)+IBOX(16,27,7,7,18)+(()=>{const fl=IFL(16,27,7,18),fr=IFR(16,27,7,18);let w='';
-   [[.14,.44],[.56,.86]].forEach(([u0,u1])=>[.07,.29,.51,.73].forEach(v=>{w+=IQD(fl,u0,v,u1,v+.15,'wl')+IQD(fr,u0,v,u1,v+.15,'wr');}));return w;})(),1.02,0,-.6),
- // Metros cuadrados: planta en maqueta con cotas de ancho y largo
- a:ISVG(IPLANTA,1.3,0,-3.9)
+ // Torres: dos torres de distinta altura con franjas de balcón, sobre una línea de suelo
+ t:ISVG('<rect x="9" y="5" width="13" height="34"/><rect x="26" y="15" width="13" height="24"/><rect x="5" y="39.5" width="38" height="3.5"/>'
+   +[9.5,15,20.5,26,31.5].map(y=>ICUT(12,y,7,2.4)).join('')+[19.5,25,30.5].map(y=>ICUT(29,y,7,2.4)).join('')),
+ // Apartamentos: edificio con retícula de ventanas y puerta
+ u:ISVG('<rect x="11" y="4" width="26" height="36"/><rect x="7" y="40" width="34" height="3.5"/>'
+   +[8,15,22,29].map(y=>[15,21.5,28].map(x=>ICUT(x,y,5,4.6)).join('')).join('')+ICUT(21.5,34,5,6)),
+ // Metros cuadrados: cuadrado negro con m² calado
+ a:ISVG('<rect x="7" y="7" width="34" height="34"/><text x="24" y="30.5" text-anchor="middle" fill="#fff" font-family="Poppins,system-ui,sans-serif" font-weight="600" font-size="15">m²</text>')
 };
 function specsHTML(p){
   const lg=CLIENT_LOGO[p.c], src=lg&&`assets/clientes/simbolos/${lg[0]}.png`;
