@@ -283,14 +283,14 @@ nav.top button[aria-current="true"]{color:#fff}
 .marquee:hover .mq-in{animation-play-state:paused}
 .mq-in .lg,.mq-in .tx{display:flex;align-items:center;gap:44px;padding-right:44px;white-space:nowrap;flex:none}
 .mq-in .tx{font-family:var(--t-title);font-size:clamp(17px,1.5vw,21px);color:var(--acero);letter-spacing:.04em}
-.mq-in{--lh:clamp(22px,3.2vh,32px)}
+.mq-in{--lh:inherit}
 .mq-in img{width:auto;opacity:.6;transition:opacity .3s}
 .mq-in .lg:hover img{opacity:1}
 .mq-in .lg::after,.mq-in .tx::after{content:"";width:1px;height:22px;background:var(--oro)}
 /* Logos de clientes como tarjetas apiladas (multitarea One UI): avanzan solas y a la
    izquierda forman un mazo; cada tarjeta pasa encima de la anterior con sombra, y la
    cubierta se encoge y se oscurece. Se pueden arrastrar con el dedo o el mouse. */
-.marquee{--lh:clamp(22px,3.2vh,32px);position:relative;height:calc(var(--lh)*1.9 + 14px);touch-action:pan-y;cursor:grab;user-select:none;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}
+.marquee{--lh:clamp(15px,2.15vh,21px);position:relative;height:calc(var(--lh)*1.9 + 14px);touch-action:pan-y;cursor:grab;user-select:none;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}
 .marquee.drag{cursor:grabbing}
 .marquee .mq-in{position:absolute;inset:0;width:auto;animation:none}
 .marquee .mq-in .lg{position:absolute;left:0;top:7px;height:calc(var(--lh)*1.9);display:grid;place-items:center;gap:0;padding:0 12px;background:#fff;border:1px solid var(--niebla);box-shadow:-12px 0 24px -10px rgba(5,8,15,.32);transform-origin:left center;will-change:transform,opacity}
@@ -408,7 +408,8 @@ nav.top button[aria-current="true"]{color:#fff}
   .srow p{grid-column:2;font-size:13px;line-height:1.5}
   .srow h3{font-size:18px}
   .clientes{flex-direction:column;align-items:flex-start;gap:8px}
-  .marquee{width:100%;flex:none}
+  .marquee{width:100%;flex:none;--lh:18px}
+  .marquee .mq-in .lg{padding:0 6px}
   .cta-grid{grid-template-columns:20px minmax(0,1fr);gap:12px 14px;padding:14px 0 18px}
   .cta-mark{height:48px;align-self:start;margin-top:6px}
   .cta-grid h2{font-size:26px}
@@ -854,7 +855,8 @@ function gTo(g,i){ g.act=i; gLayout(g,false); }
   const OP=[1,.72,.46,.22];
   function lay(){
     const w=box.clientWidth; if(!w) return; const mob=w<520;
-    const W=mob?112:148, gap=mob?8:12, peek=mob?7:10, x0=peek*4; step=W+gap;
+    // en celular caben 4 logos completos por pantalla; en PC, tarjetas de 100 px
+    const gap=mob?6:10, peek=mob?6:8, x0=peek*4, W=mob?Math.floor((w-x0-3*gap)/4):100; step=W+gap;
     const S=n=>n>=0?{tx:x0+n*(W+gap),sc:1,op:1,dim:0}:{tx:x0+n*peek,sc:1-.06*Math.min(-n,4),op:-n<=3?OP[-n]:0,dim:Math.min(-n,1)*.28};
     els.forEach((el,i)=>{ let d=((i-pos)%N+N)%N; if(d>N-4) d-=N;
       const a=Math.floor(d), f=d-a, A=S(a), B=S(a+1), L=k=>A[k]+(B[k]-A[k])*f;
