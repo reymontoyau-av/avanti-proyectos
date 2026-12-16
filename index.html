@@ -245,7 +245,8 @@ nav.top button[aria-current="true"]{color:#fff}
 .s5 .sp{min-width:0;--vh:18px;justify-self:center;width:max-content}
 .s5 .sp .bd{width:19px;height:19px}
 .s5 .sp .v{font-size:14px}.s5 .sp .v.nm{font-size:12.5px}
-.sp .v,.sp .v.nm,.sp .u{font-weight:400} /* textos de los íconos sin negrita */
+.sp .v,.sp .v.nm,.sp .u{font-weight:400}
+.sp .v.nm .dos{font-size:.78em;line-height:1;text-align:center} /* nombre en dos renglones: más pequeño */ /* textos de los íconos sin negrita */
 .s5 .sp .u{font-size:8.5px;letter-spacing:.06em}
 @media (min-width:721px){
   .gcap .specs.s5{--col:80px}
@@ -694,7 +695,7 @@ function specsHTML(p){
    <div class="sp" role="listitem" aria-label="${p.u} apartamentos"><span class="bd">${ICO.u}</span><span class="v">${p.u}</span><span class="u">Aptos</span></div>
    <div class="sp" role="listitem" aria-label="Área vendible aproximada: ${fmtN(vd)} metros cuadrados"><span class="bd">${ICO.v}</span><span class="v">±${fmtN(vd)}</span><span class="u">Vendibles</span></div>
    <div class="sp" role="listitem" aria-label="Más de ${fmtN(p.a)} metros cuadrados construidos"><span class="bd">${ICO.a}</span><span class="v">+${fmtN(p.a)}</span><span class="u">Construidos</span></div>
-   <div class="sp cl" role="listitem" aria-label="Cliente: ${p.c}"><span class="bd">${bd}</span><span class="v nm">${nm}</span><span class="u">Cliente</span></div>
+   <div class="sp cl" role="listitem" aria-label="Cliente: ${p.c}"><span class="bd">${bd}</span><span class="v nm">${nm.includes('<br>')?`<span class="dos">${nm}</span>`:nm}</span><span class="u">Cliente</span></div>
   </div>`;
 }
 const CLIENTS = [{n:'Constructora Olize',f:'olize',h:1.15},{n:'Pranha Urbano',f:'pranha-urbano',h:.7},{n:'Constructora Berlín',f:'berlin',h:.9},{n:'Constructora JYP',f:'jyp',h:1},{n:'Quatrum',f:'quatrum',h:.9},{n:'Confort 80 Inversiones',f:'confort80',h:1},{n:'Perfek Constructora',f:'perfek',h:1.35},{n:'Hungría Constructora',f:'hungria',h:1.5},{n:'Bello Horizonte',f:'bello-horizonte',h:1.2},{n:'EG&D Constructora',f:'egd',h:.95},{n:'Millán & Asociados',f:'millan',h:.85},{n:'Trano S.A.S.',f:'trano',h:1.15}];
