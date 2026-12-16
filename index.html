@@ -73,13 +73,17 @@ nav.top button[aria-current="true"]{color:#fff}
 .axis[aria-current="true"]::after{transform:scaleX(1)}
 /* ---------- Escenario por pantallas (sin scroll de página) ---------- */
 .stage{position:fixed;inset:0;overflow:hidden}
-.track{position:relative;z-index:3;transition:transform .9s var(--ease);will-change:transform}
+.track{position:relative;z-index:3;will-change:transform} /* lo mueve JS cuadro a cuadro, junto con las capas */
 .track.dragging{transition:none}
 /* Capa fija: el fondo de cada pantalla lo pinta bg-color (con transición de color
    según el recorrido); la retícula es una sola, con un leve desplazamiento */
 .bgstage{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 .bg-track{position:absolute;left:0;top:0;width:100%;z-index:0;will-change:transform}
-.bg-track > div{height:100vh;height:100dvh}
+.bg-track > div{position:absolute;left:0;right:0;top:0;height:100vh;height:100dvh;will-change:transform}
+/* Paso entre pantallas como tarjetas apiladas: la que entra pasa por encima con
+   sombra en su borde; la que sale baja más lento, se encoge y se oscurece */
+.st-dim{position:absolute;left:0;top:0;width:100%;height:100vh;height:100dvh;background:#05080f;opacity:0;z-index:1;will-change:opacity,clip-path}
+.st-edge{position:absolute;left:0;top:0;width:100%;height:70px;background:linear-gradient(180deg,rgba(5,8,15,0),rgba(5,8,15,.32));opacity:0;z-index:1;will-change:transform,opacity}
 /* cada tono de la retícula va en un marco del alto de la pantalla que se desplaza
    hasta el borde entre pantallas; la retícula contrarresta ese desplazamiento.
    Solo se mueven capas (sin recortes que obliguen a redibujar las líneas). */
@@ -196,34 +200,42 @@ nav.top button[aria-current="true"]{color:#fff}
 .gal.drag{cursor:grabbing}
 .gi{position:absolute;top:0;height:100%;padding:0;border:1px solid rgba(252,252,250,.9);overflow:hidden;transform-origin:left center;transition:transform .6s var(--stack),opacity .6s var(--stack);will-change:transform;background:#222}
 .gi img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;user-select:none;filter:contrast(1.12) saturate(.85) brightness(.96)}
+/* Efecto tarjetas apiladas (multitarea One UI): cada foto proyecta sombra sobre la que
+   queda debajo, y la cubierta se oscurece y se encoge mientras la otra le pasa encima */
+.gi{box-shadow:-16px 0 36px -8px rgba(5,8,15,.5)}
+.gi::after{content:"";position:absolute;inset:0;background:#05080f;opacity:var(--dim,0);transition:opacity .6s var(--stack);pointer-events:none}
+.gal.drag .gi::after{transition:none}
 .gi.act{cursor:zoom-in}
-.gcap{position:absolute;bottom:0;z-index:40;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:clamp(48px,9vh,96px) 14px 14px;background:linear-gradient(180deg,rgba(14,21,36,0) 0%,rgba(14,21,36,.6) 38%,rgba(14,21,36,.93) 100%);pointer-events:none;transition:left .7s var(--stack),width .7s var(--stack)}
+.gcap{position:absolute;bottom:0;z-index:900;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:clamp(48px,9vh,96px) 14px 14px;background:linear-gradient(180deg,rgba(14,21,36,0) 0%,rgba(14,21,36,.6) 38%,rgba(14,21,36,.93) 100%);pointer-events:none;transition:left .7s var(--stack),width .7s var(--stack)}
 .gcap h3{font-size:clamp(17px,1.5vw,21px);color:#fff}
 .gcap .meta{display:flex;gap:14px;color:var(--niebla);font-size:12.5px;flex-wrap:wrap;justify-content:center;transition:opacity .4s ease .35s}
 .gcap .meta.hide{opacity:0;transition:none}
-/* Pie de foto con íconos (variante A: título arriba, íconos abajo) */
-.specs{display:flex;justify-content:center;gap:clamp(14px,3vw,40px);margin-top:8px}
-.sp{display:grid;grid-template-rows:20px 17px 11px;justify-items:center;align-items:center;row-gap:3px;min-width:58px}
-.sp svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:1.3;stroke-linecap:round;stroke-linejoin:round}
-.sp .v{font-family:var(--t-body);font-weight:600;font-size:15px;color:#fff;line-height:1;white-space:nowrap}
-.sp.cl img.solo{grid-row:1 / span 2;height:18px;max-width:36px}
-.gcap .sp.cl img.solo{height:22px;max-width:42px}
-.vcap .sp.cl img.solo{height:25px;max-width:48px}
-.sp .v.nm{font-weight:500;font-size:.88em;letter-spacing:.01em}
-.sp .u{font-size:9.5px;letter-spacing:.14em;color:var(--slate);line-height:1;text-transform:uppercase}
-.sp.cl img{height:18px;max-width:40px;object-fit:contain;width:auto;filter:brightness(0) invert(1);opacity:.92}
+/* Pie de foto con datos: insignia circular blanca sin borde (excepción a las esquinas rectas de la web) + pictograma sólido (torres · aptos · m² · cliente) */
+.specs{display:flex;justify-content:center;align-items:flex-start;gap:clamp(12px,3vw,40px);margin-top:10px}
+.sp{display:grid;grid-template-rows:auto auto auto;justify-items:center;align-items:start;row-gap:5px;min-width:58px}
+.sp .bd{width:22px;height:22px;background:#fff;color:#000;display:grid;place-items:center;border-radius:50%!important;box-shadow:0 1px 6px rgba(5,8,15,.45)}
+.sp .bd svg{width:74%;height:74%;display:block;overflow:visible}
+.sp .bd svg{fill:#000}
+.sp .bd img{width:70%;height:70%;object-fit:contain;filter:brightness(0);opacity:.92}
+.sp .bd .ini{font-family:var(--t-body);font-weight:600;font-size:11px;line-height:1}
+.sp .v{font-family:var(--t-body);font-weight:600;font-size:17px;color:#fff;line-height:1.05;white-space:nowrap;margin-top:3px;text-shadow:0 1px 6px rgba(5,8,15,.6)}
+.sp{--vh:20px}
+.sp .v{display:flex;align-items:center;height:var(--vh)}
+.sp .v.nm{font-weight:500;letter-spacing:.01em}
+.sp .u{font-size:10.5px;font-weight:500;letter-spacing:.14em;color:var(--niebla);line-height:1;text-transform:uppercase;text-shadow:0 1px 6px rgba(5,8,15,.6)}
 @media (min-width:721px){
-  .gcap .specs{gap:clamp(22px,3vw,44px);margin-top:10px}
-  .gcap .sp{grid-template-rows:24px 21px 12px;row-gap:4px;min-width:70px}
-  .gcap .sp svg{width:22px;height:22px}
-  .gcap .sp .v{font-size:19px}.gcap .sp .u{font-size:10.5px}
-  .gcap .sp.cl img{height:22px;max-width:48px}
+  .gcap .specs{gap:clamp(22px,3vw,44px);margin-top:12px}
+  .gcap .sp{min-width:0;row-gap:6px}
+  .gcap .sp .bd{width:24px;height:24px}
+  .gcap .sp .bd .ini{font-size:12px}
+  .gcap .sp{--vh:26px}.gcap .sp .v{font-size:21px}.gcap .sp .u{font-size:11px}
 }
-.vcap .specs{gap:clamp(28px,5vw,64px);margin-top:14px}
-.vcap .sp{grid-template-rows:26px 23px 13px;row-gap:5px}
-.vcap .sp svg{width:24px;height:24px}
-.vcap .sp .v{font-size:21px}.vcap .sp .u{font-size:11px}
-.vcap .sp.cl img{height:24px;max-width:52px}
+.vcap .specs{gap:clamp(28px,5vw,64px);margin-top:16px}
+.vcap .sp{row-gap:7px}
+.vcap .sp .bd{width:30px;height:30px}
+.vcap .sp .bd .ini{font-size:15px}
+.vcap .sp{--vh:30px}.vcap .sp .v{font-size:24px}.vcap .sp .u{font-size:12px}
+.vcap .sp .v.nm{font-size:18px}
 .vcap .vcount{display:block;margin-top:12px;font-size:12px;letter-spacing:.1em;color:var(--slate)}
 .gctrl{flex:none;display:flex;align-items:center;gap:10px;padding-top:12px}
 .gctrl .ib{width:38px;height:38px;color:var(--noche);border-color:rgba(84,90,96,.35)}
@@ -271,10 +283,19 @@ nav.top button[aria-current="true"]{color:#fff}
 .marquee:hover .mq-in{animation-play-state:paused}
 .mq-in .lg,.mq-in .tx{display:flex;align-items:center;gap:44px;padding-right:44px;white-space:nowrap;flex:none}
 .mq-in .tx{font-family:var(--t-title);font-size:clamp(17px,1.5vw,21px);color:var(--acero);letter-spacing:.04em}
-.mq-in{--lh:clamp(22px,3.2vh,32px)}
+.mq-in{--lh:inherit}
 .mq-in img{width:auto;opacity:.6;transition:opacity .3s}
 .mq-in .lg:hover img{opacity:1}
 .mq-in .lg::after,.mq-in .tx::after{content:"";width:1px;height:22px;background:var(--oro)}
+/* Logos de clientes como tarjetas apiladas (multitarea One UI): avanzan solas y a la
+   izquierda forman un mazo; cada tarjeta pasa encima de la anterior con sombra, y la
+   cubierta se encoge y se oscurece. Se pueden arrastrar con el dedo o el mouse. */
+.marquee{--lh:clamp(15px,2.15vh,21px);position:relative;height:calc(var(--lh)*1.9 + 14px);touch-action:pan-y;cursor:grab;user-select:none;-webkit-mask-image:linear-gradient(90deg,#000 90%,transparent);mask-image:linear-gradient(90deg,#000 90%,transparent)}
+.marquee.drag{cursor:grabbing}
+.marquee .mq-in{position:absolute;inset:0;width:auto;animation:none}
+.marquee .mq-in .lg{position:absolute;left:0;top:7px;height:calc(var(--lh)*1.9);display:grid;place-items:center;gap:0;padding:0 12px;background:#fff;border:1px solid var(--niebla);box-shadow:-12px 0 24px -10px rgba(5,8,15,.32);transform-origin:left center;will-change:transform,opacity}
+.marquee .mq-in .lg::after{position:absolute;inset:0;width:auto;height:auto;background:var(--noche);opacity:var(--dim,0);pointer-events:none}
+.marquee .mq-in img{max-width:100%;max-height:82%;object-fit:contain;pointer-events:none}
 @keyframes mq{to{transform:translateX(-50%)}}
 
 /* ---------- 05 Contacto (como el sitio actual: llamado + pie) ---------- */
@@ -376,7 +397,8 @@ nav.top button[aria-current="true"]{color:#fff}
   .gcap{padding:22px 8px 8px}
   .gcap h3{font-size:16px}
   .gcap .meta{font-size:11px;gap:8px}
-  .specs{gap:6px}.sp{min-width:54px}
+  .specs{gap:clamp(8px,3.4vw,14px)}.sp{min-width:0}.sp .bd{width:20px;height:20px}.sp .bd .ini{font-size:10px}.sp .v{font-size:clamp(12.5px,4vw,15.5px)}.sp .v.nm{font-size:clamp(11.5px,3.6vw,14.5px)}.sp .u{font-size:clamp(9px,2.7vw,10px);letter-spacing:.08em}
+  .vcap .specs{gap:10px}.vcap .sp{min-width:0;--vh:26px}.vcap .sp .bd{width:22px;height:22px}.vcap .sp .v{font-size:19px}.vcap .sp .v.nm{font-size:15px}.vcap .sp .u{font-size:10.5px;letter-spacing:.1em}
   .gctrl{padding-top:8px;gap:6px}
   .about{grid-template-columns:1fr;grid-template-rows:auto minmax(150px,1fr);gap:12px;flex:1 0 auto}
   .about-txt{justify-content:flex-start}
@@ -386,7 +408,8 @@ nav.top button[aria-current="true"]{color:#fff}
   .srow p{grid-column:2;font-size:13px;line-height:1.5}
   .srow h3{font-size:18px}
   .clientes{flex-direction:column;align-items:flex-start;gap:8px}
-  .marquee{width:100%}
+  .marquee{width:100%;flex:none;--lh:18px}
+  .marquee .mq-in .lg{padding:0 6px}
   .cta-grid{grid-template-columns:20px minmax(0,1fr);gap:12px 14px;padding:14px 0 18px}
   .cta-mark{height:48px;align-self:start;margin-top:6px}
   .cta-grid h2{font-size:26px}
@@ -478,6 +501,7 @@ nav.top button[aria-current="true"]{color:#fff}
 <div class="bgstage" aria-hidden="true">
   <div class="bg-track" id="bgTrack"></div>
   <div class="hero-bg" id="heroBg"></div>
+  <div class="st-dim" id="stDim"></div><div class="st-edge" id="stEdge"></div>
   <div class="ret-win" id="winDk"><svg class="contours on-dark" id="retDk" data-c="1" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"></svg></div>
   <div class="ret-win" id="winLt"><svg class="contours on-light" id="retLt" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice"></svg></div>
 </div>
@@ -610,19 +634,32 @@ const PROJECTS = [
 ];
 /* Pie de foto con íconos: torres · apartamentos · área · logo del cliente */
 // Solo el símbolo de cada cliente (recortado del logo, sin el texto) + nombre corto
-const CLIENT_LOGO={'Constructora Olize':['olize','Olize'],'Constructora Pranha Urbano':['pranha-urbano','Pranha'],'Confort 80 Inversiones':['confort80','Confort 80'],'Constructora Berlín':['berlin','Berlín'],'Constructora JYP':['jyp','']}; // JYP: el logo son las letras, no se repite el nombre
+const CLIENT_LOGO={'Constructora Olize':['olize','Olize'],'Constructora Pranha Urbano':['pranha-urbano','Pranha',-2.9],'Confort 80 Inversiones':['confort80','Confort 80'],'Constructora Berlín':['berlin','Berlín'],'Constructora JYP':['jyp','']}; // JYP: el logo son las letras, no se repite el nombre
 const fmtN=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+/* Íconos: pictograma sólido (clase f = trazo del símbolo, c = calado). Se dibujan dentro de una insignia circular. */
+/* Íconos de datos · Alternativa A "Silueta sólida" (pauta de los íconos del Mazda): elevación frontal plana rellena en negro
+   con calados blancos, dentro de una insignia circular blanca. Solo blanco y negro. */
+const ISVG=b=>`<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false">${b}</svg>`;
+const ICUT=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/>`;
 const ICO={
- t:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 26.5c3-2 21-2 24 0"/><path d="M8 25V9l4-2 4 2v16"/><path d="M8 9l4 2 4-2M12 11v14"/><path d="M18 25V14l3-1.5 3 1.5v11"/><path d="M18 14l3 1.5 3-1.5M21 15.5V25"/></svg>',
- u:'<svg viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="4" width="14" height="24" rx=".5"/><path d="M12 8h3v2.5h-3zM17 8h3v2.5h-3zM12 13h3v2.5h-3zM17 13h3v2.5h-3zM12 18h3v2.5h-3zM17 18h3v2.5h-3zM14.5 28v-4h3v4"/></svg>',
- a:'<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 17l11-6 15 5-11 7z"/><path d="M3 21l15 7M2 19.8l2 2.4M17 26.8l2 2.4"/><path d="M21.5 25.5l8-4.2M20.8 24l1.4 2.9M28.8 19.8l1.4 2.9"/></svg>'};
+ // Torres: dos torres de distinta altura con franjas de balcón, sobre una línea de suelo
+ t:ISVG('<rect x="9" y="5" width="13" height="34"/><rect x="26" y="15" width="13" height="24"/><rect x="5" y="39.5" width="38" height="3.5"/>'
+   +[9.5,15,20.5,26,31.5].map(y=>ICUT(12,y,7,2.4)).join('')+[19.5,25,30.5].map(y=>ICUT(29,y,7,2.4)).join('')),
+ // Apartamentos: edificio con retícula de ventanas
+ u:ISVG('<rect x="11" y="4" width="26" height="36"/><rect x="7" y="40" width="34" height="3.5"/>'
+   +[8,15,22,29].map(y=>[15,21.5,28].map(x=>ICUT(x,y,5,4.6)).join('')).join('')),
+ // Metros cuadrados: cuadrado negro con m² calado (centrado óptico: la «m» pesa más que el «²»)
+ a:ISVG('<rect x="5" y="5" width="38" height="38"/><text x="24.31" y="30.7" text-anchor="middle" fill="#fff" font-family="Poppins,system-ui,sans-serif" font-weight="600" font-size="21">m²</text>')
+};
 function specsHTML(p){
   const lg=CLIENT_LOGO[p.c], src=lg&&`assets/clientes/simbolos/${lg[0]}.png`;
+  const nm=(lg&&lg[1])||p.c.replace(/^Constructora\s+/,'');
+  const bd=src?`<img src="${src}" alt=""${lg[2]?` style="transform:translateY(${lg[2]}%)"`:''}>`:`<b class="ini" aria-hidden="true">${nm.charAt(0)}</b>`;
   return `<div class="specs" role="list">
-   <div class="sp" role="listitem" aria-label="${p.t} ${p.t===1?'torre':'torres'}">${ICO.t}<span class="v">${p.t}</span><span class="u">${p.t===1?'Torre':'Torres'}</span></div>
-   <div class="sp" role="listitem" aria-label="${p.u} apartamentos">${ICO.u}<span class="v">${p.u}</span><span class="u">Aptos</span></div>
-   <div class="sp" role="listitem" aria-label="Más de ${fmtN(p.a)} metros cuadrados">${ICO.a}<span class="v">+${fmtN(p.a)}</span><span class="u">M²</span></div>
-   <div class="sp cl" role="listitem" aria-label="Cliente: ${p.c}">${src&&lg[1]===''?`<img class="solo" src="${src}" alt="">`:`${src?`<img src="${src}" alt="">`:'<span></span>'}<span class="v nm">${lg?lg[1]:p.c}</span>`}<span class="u">Cliente</span></div>
+   <div class="sp" role="listitem" aria-label="${p.t} ${p.t===1?'torre':'torres'}"><span class="bd">${ICO.t}</span><span class="v">${p.t}</span><span class="u">${p.t===1?'Torre':'Torres'}</span></div>
+   <div class="sp" role="listitem" aria-label="${p.u} apartamentos"><span class="bd">${ICO.u}</span><span class="v">${p.u}</span><span class="u">Aptos</span></div>
+   <div class="sp" role="listitem" aria-label="Más de ${fmtN(p.a)} metros cuadrados"><span class="bd">${ICO.a}</span><span class="v">+${fmtN(p.a)}</span><span class="u">M²</span></div>
+   <div class="sp cl" role="listitem" aria-label="Cliente: ${p.c}"><span class="bd">${bd}</span><span class="v nm">${nm}</span><span class="u">Cliente</span></div>
   </div>`;
 }
 const CLIENTS = [{n:'Constructora Olize',f:'olize',h:1.15},{n:'Pranha Urbano',f:'pranha-urbano',h:.7},{n:'Constructora Berlín',f:'berlin',h:.9},{n:'Constructora JYP',f:'jyp',h:1},{n:'Quatrum',f:'quatrum',h:.9},{n:'Confort 80 Inversiones',f:'confort80',h:1},{n:'Perfek Constructora',f:'perfek',h:1.35},{n:'Hungría Constructora',f:'hungria',h:1.5},{n:'Bello Horizonte',f:'bello-horizonte',h:1.2},{n:'EG&D Constructora',f:'egd',h:.95},{n:'Millán & Asociados',f:'millan',h:.85},{n:'Trano S.A.S.',f:'trano',h:1.15}];
@@ -726,10 +763,21 @@ function makeGal(key, list, pair){
   const pl=wrap.querySelector('.gplay');
   g.setPlay=on=>{ g.playing=on; pl.setAttribute('aria-pressed',!on); pl.setAttribute('aria-label',on?'Pausar avance automático':'Reanudar avance automático'); gBar(g); };
   pl.onclick=()=>g.setPlay(!g.playing);
-  let x0=null, moved=false;
-  g.gal.addEventListener('pointerdown',e=>{ x0=e.clientX; moved=false; g.gal.classList.add('drag'); });
-  g.gal.addEventListener('pointermove',e=>{ if(x0!==null && Math.abs(e.clientX-x0)>8) moved=true; });
-  window.addEventListener('pointerup',e=>{ if(x0===null) return; const dx=e.clientX-x0; x0=null; g.gal.classList.remove('drag'); if(Math.abs(dx)>40) gMove(g, dx<0?1:-1); });
+  // Arrastre que sigue al dedo (o al mouse): las fotos se deslizan una sobre otra
+  // mientras se arrastra; al soltar se asienta en la más cercana. Un gesto corto
+  // y rápido (más de 40 px) también pasa a la siguiente.
+  let x0=null, y0=null, moved=false, dragX=0, tD=0, vX=0, lastX=0;
+  g.gal.addEventListener('pointerdown',e=>{ if(e.button>0) return; x0=e.clientX; y0=e.clientY; lastX=x0; tD=performance.now(); vX=0; moved=false; dragX=0; });
+  window.addEventListener('pointermove',e=>{ if(x0===null) return; const dx=e.clientX-x0, dy=e.clientY-y0;
+    if(!moved){ if(Math.abs(dx)<8 && Math.abs(dy)<8) return; if(Math.abs(dy)>Math.abs(dx)){ x0=null; return; } moved=true; g.gal.classList.add('drag'); clearTimeout(g.timer); g.bar.style.transition='none'; g.bar.style.width='0'; }
+    const now=performance.now(); vX=(e.clientX-lastX)/Math.max(1,now-tD); lastX=e.clientX; tD=now;
+    dragX=dx; gLayout(g,true,g.act - dx/(g.step||1)); });
+  const endDrag=(cancel)=>{ if(x0===null) return; x0=null; g.gal.classList.remove('drag'); if(!moved) return;
+    let n=cancel?0:Math.round(-dragX/(g.step||1));
+    if(!cancel && n===0 && (Math.abs(dragX)>40 || Math.abs(vX)>0.4)) n = (dragX<0||(Math.abs(dragX)<=40&&vX<0))?1:-1;
+    gMove(g,n); };
+  window.addEventListener('pointerup',()=>endDrag(false));
+  window.addEventListener('pointercancel',()=>endDrag(true));
   // Posicionarse encima NO detiene el carrusel; un clic en las fotos sí
   // (se reanuda con el botón de reproducir).
   g.gal.addEventListener('click',e=>{ if(moved) return; const b=e.target.closest('.gi'); if(!b) return; const i=+b.dataset.i;
@@ -738,7 +786,7 @@ function makeGal(key, list, pair){
   return g;
 }
 function circ(d,N){ d=((d%N)+N)%N; if(d>N/2) d-=N; return d; }
-function gLayout(g, instant){
+function gLayout(g, instant, posF){
   const r={width:g.gal.clientWidth,height:g.gal.clientHeight}; if(!r.width) return;
   // la franja llega al borde de la pantalla; el tamaño de las fotos se calcula
   // con el ancho de contenido (sin ese margen extra), para no agrandarlas de más
@@ -757,20 +805,29 @@ function gLayout(g, instant){
   const peek=Math.round(W*(mobile?0.07:0.2));
   const groupW = g.pairNow ? 2*W+gap : W;
   const x0=(r.width-groupW)/2;
-  const OP=[1,.62,.4,.2];
+  g.step=W+gap;
+  const OP=[1,.62,.4,.2], AC=g.pairNow?2:1;
+  // Estado de una foto a n posiciones de la activa (n entero); entre dos enteros
+  // se interpola, así las fotos siguen al dedo como las tarjetas de One UI.
+  const S=n=>{ if(n>=0) return {tx:n*(W+gap), sc:1, op:n<AC?1:(n<AC+4?.35:0), dim:0};
+    const k=-n; return {tx:-k*peek, sc:1-0.06*Math.min(k,4), op:k<=3?OP[k]:0, dim:Math.min(k,1)*0.42}; };
+  const pos = posF===undefined ? g.act : posF;
   g.els.forEach((el,i)=>{
-    const d=circ(i-g.act,N), pd=g.prevD[i];
+    let d=((i-pos)%N+N)%N; if(d>N/2) d-=N;
+    const pd=g.prevD[i];
     const jump = pd!==undefined && Math.abs(d-pd)>3;
-    el.style.transition = (instant||jump)?'none':'';
+    el.style.transition = (instant||jump||posF!==undefined)?'none':'';
     el.style.width=W+'px'; el.style.height=Hh+'px'; el.style.top=top+'px'; el.style.left=x0+'px';
-    let tx, sc=1, op, z;
-    const activeCount = g.pairNow?2:1;
-    if(d>=0){ tx=d*(W+gap); op = d<activeCount?1:(d<activeCount+4?.35:0); z = d<activeCount?20:10; }
-    else { const k=-d; tx=-k*peek; sc=1-0.06*Math.min(k,4); op = k<=3?OP[k]:0; z=20-k; }
-    el.style.transform=`translateX(${tx}px) scale(${sc})`; el.style.opacity=op; el.style.zIndex=z;
-    el.classList.toggle('act', d>=0 && d<activeCount); el.tabIndex = (d>=0&&d<activeCount)?0:-1;
+    const a=Math.floor(d), f=d-a, A=S(a), B=S(a+1), L=(p)=>A[p]+(B[p]-A[p])*f;
+    // la que llega pasa por encima de la que se va (orden de apilado continuo)
+    const z = Math.round(d>=0 ? 500-d*50 : 400+d*50);
+    el.style.transform=`translateX(${L('tx').toFixed(1)}px) scale(${L('sc').toFixed(4)})`; el.style.opacity=L('op'); el.style.zIndex=z;
+    el.style.setProperty('--dim', L('dim').toFixed(3));
+    const on = Math.abs(d-Math.round(d))<1e-6 && d>=0 && d<AC;
+    el.classList.toggle('act', on); el.tabIndex = on?0:-1;
     g.prevD[i]=d;
   });
+  if(posF!==undefined) return;
   const it=g.items[g.act];
   g.cap.style.left=x0+'px'; g.cap.style.width=groupW+'px'; g.cap.style.bottom=(r.height-top-Hh)+'px';
   if(g.capP!==it.p.s){ g.capP=it.p.s; const h=g.cap.querySelector('h3'); h.textContent=it.p.n; splitFx(h,0,420); h.classList.replace('fx','fxc'); h.classList.remove('fx-on'); void h.offsetWidth; requestAnimationFrame(()=>h.classList.add('fx-on'));
@@ -785,11 +842,42 @@ function gBar(g){
   void g.bar.offsetWidth; g.bar.style.transition=`width ${AUTOPLAY}ms linear`; g.bar.style.width='100%';
   g.timer=setTimeout(()=>gMove(g,1), AUTOPLAY);
 }
-function gMove(g,d){ g.act=(g.act+d+g.items.length)%g.items.length; gLayout(g,false); }
+function gMove(g,d){ const N=g.items.length; g.act=((g.act+d)%N+N)%N; gLayout(g,false); }
 function gTo(g,i){ g.act=i; gLayout(g,false); }
 
 /* ===== Clientes ===== */
-$('#mq').innerHTML=[...CLIENTS,...CLIENTS].map((c,i)=>`<span class="lg" title="${c.n}"><img src="${LOGOS[c.f]}" alt="${i<CLIENTS.length?c.n:''}" style="height:calc(var(--lh) * ${c.h})"></span>`).join('');
+(function(){
+  const box=document.querySelector('.marquee'), inn=$('#mq'), N=CLIENTS.length;
+  inn.innerHTML=CLIENTS.map(c=>`<span class="lg" title="${c.n}"><img src="${LOGOS[c.f]}" alt="${c.n}" draggable="false" style="height:calc(var(--lh) * ${c.h})"></span>`).join('');
+  const els=[...inn.children], sec=+box.closest('.sec').id.slice(1);
+  const RM=matchMedia('(prefers-reduced-motion: reduce)').matches, SPEED=1/2.4; // tarjetas por segundo
+  let pos=0, step=160, hover=false, drag=null, last=0;
+  const OP=[1,.72,.46,.22];
+  function lay(){
+    const w=box.clientWidth; if(!w) return; const mob=w<520;
+    // en celular caben 4 logos completos por pantalla; en PC, tarjetas de 100 px
+    const gap=mob?6:10, peek=mob?6:8, x0=peek*4, W=mob?Math.floor((w-x0-3*gap)/4):100; step=W+gap;
+    const S=n=>n>=0?{tx:x0+n*(W+gap),sc:1,op:1,dim:0}:{tx:x0+n*peek,sc:1-.06*Math.min(-n,4),op:-n<=3?OP[-n]:0,dim:Math.min(-n,1)*.28};
+    els.forEach((el,i)=>{ let d=((i-pos)%N+N)%N; if(d>N-4) d-=N;
+      const a=Math.floor(d), f=d-a, A=S(a), B=S(a+1), L=k=>A[k]+(B[k]-A[k])*f;
+      el.style.width=W+'px';
+      el.style.transform=`translateX(${L('tx').toFixed(1)}px) scale(${L('sc').toFixed(4)})`;
+      el.style.opacity=L('op').toFixed(3); el.style.zIndex=Math.round(d>=0?500-d*10:400+d*10);
+      el.style.setProperty('--dim',L('dim').toFixed(3)); });
+  }
+  function loop(t){ const dt=last?Math.min(.05,(t-last)/1000):0; last=t;
+    if(cur===sec || drag){ if(!hover && !drag && !RM && !document.hidden) pos+=dt*SPEED; lay(); }
+    requestAnimationFrame(loop); }
+  requestAnimationFrame(loop); addEventListener('resize',lay);
+  box.addEventListener('pointerenter',e=>{ if(e.pointerType==='mouse') hover=true; });
+  box.addEventListener('pointerleave',e=>{ if(e.pointerType==='mouse') hover=false; });
+  box.addEventListener('pointerdown',e=>{ if(e.button>0) return; drag={x:e.clientX,y:e.clientY,p:pos,on:false}; });
+  addEventListener('pointermove',e=>{ if(!drag) return; const dx=e.clientX-drag.x, dy=e.clientY-drag.y;
+    if(!drag.on){ if(Math.abs(dx)<8 && Math.abs(dy)<8) return; if(Math.abs(dy)>Math.abs(dx)){ drag=null; return; } drag.on=true; box.classList.add('drag'); }
+    pos=drag.p-dx/step; });
+  const end=()=>{ if(!drag) return; drag=null; box.classList.remove('drag'); };
+  addEventListener('pointerup',end); addEventListener('pointercancel',end);
+})();
 
 /* ===== Navegación por pantallas ===== */
 const secs=[...document.querySelectorAll('.sec')], track=$('#track');
@@ -799,12 +887,25 @@ const DVH=CSS.supports('height','100dvh');
 // diferir de innerHeight cuando aparece o se esconde la barra del navegador:
 // todo (página, fondos, foto del inicio, retícula) se mueve con esta misma medida.
 function SH(){ return secs[0].getBoundingClientRect().height || innerHeight; }
-function setTrack(i,off){ track.style.transform = `translateY(${(-i*SH()+(off||0)).toFixed(2)}px)`; }
+/* La página y todas sus capas (fondos, foto, retícula, pantalla que sale) se mueven
+   con una sola animación en JS, cuadro a cuadro, para que nada se desfase ni salte.
+   Antes la página iba con transición CSS y las capas la seguían un cuadro atrás. */
+function bez(x1,y1,x2,y2){ const A=(a,b)=>1-3*b+3*a, B=(a,b)=>3*b-6*a, C=a=>3*a, cv=(t,a,b)=>((A(a,b)*t+B(a,b))*t+C(a))*t, sl=(t,a,b)=>3*A(a,b)*t*t+2*B(a,b)*t+C(a);
+  return x=>{ if(x<=0) return 0; if(x>=1) return 1; let t=x; for(let i=0;i<8;i++){ const d=cv(t,x1,x2)-x, s=sl(t,x1,x2); if(Math.abs(d)<1e-5||!s) break; t-=d/s; } return cv(t,y1,y2); }; }
+const EASE=bez(.65,0,.35,1);
+let visPos=0, pAnim=0;
+function setPos(p){ visPos=p; track.style.transform=`translateY(${(-p*SH()).toFixed(2)}px)`; paintStage(p); }
+function animTo(target,dur){ cancelAnimationFrame(pAnim); const from=visPos; if(Math.abs(target-from)<1e-4){ setPos(target); return; }
+  const t0=performance.now(), D=dur||900;
+  const step=t=>{ const k=Math.min(1,(t-t0)/D); setPos(from+(target-from)*EASE(k)); if(k<1) pAnim=requestAnimationFrame(step); };
+  pAnim=requestAnimationFrame(step); }
+function setTrack(i,off){ const p=i-(off||0)/SH();
+  if(track.classList.contains('dragging')){ cancelAnimationFrame(pAnim); setPos(p); } else animTo(p); }
 
 /* ===== Capa fija: color de fondo, foto del inicio y retícula según el recorrido =====
    pos = posición continua de la página (0 = inicio, 1 = Proyectos, 1,5 = a mitad
    de camino...). Se lee cuadro a cuadro mientras la página se mueve. */
-const winDk=$('#winDk'), winLt=$('#winLt'), bgTrack=$('#bgTrack'), heroBgEl=$('#heroBg'), retDk=$('#retDk'), retLt=$('#retLt');
+const winDk=$('#winDk'), winLt=$('#winLt'), bgTrack=$('#bgTrack'), heroBgEl=$('#heroBg'), stDim=$('#stDim'), stEdge=$('#stEdge'), retDk=$('#retDk'), retLt=$('#retLt');
 const CSSV=getComputedStyle(document.documentElement);
 function hexRgb(v){ v=v.trim().replace('#',''); if(v.length===3) v=v.split('').map(c=>c+c).join(''); return [0,2,4].map(i=>parseInt(v.substr(i,2),16)); }
 const SEC_BG=secs.map(s=>hexRgb(CSSV.getPropertyValue(s.classList.contains('dark')?'--noche':s.classList.contains('bg-claro2')?'--claro-2':s.classList.contains('bg-claro')?'--claro':'--blanco')));
@@ -816,9 +917,22 @@ bgTrack.innerHTML=SEC_BG.map(c=>`<div style="background:rgb(${c.join(',')})"></d
 function paintStage(pos){
   pos=Math.max(0,Math.min(secs.length-1,pos));
   const H=SH(), k=Math.min(secs.length-1,Math.floor(pos)), t=pos-k, k2=Math.min(secs.length-1,k+1);
-  bgTrack.style.transform=`translateY(${(-pos*H).toFixed(1)}px)`;
-  heroBgEl.style.transform=`translateY(${(-pos*H).toFixed(1)}px)`;   // la foto se va con el inicio
-  heroBgEl.style.visibility = pos>1.02 ? 'hidden' : 'visible';
+  // Tarjetas apiladas: la pantalla que sale (k) se desplaza al 30 % de la velocidad,
+  // se encoge y se oscurece; la que entra (k2) pasa encima a velocidad normal y la
+  // recorta en su borde (edge). Los fondos de color hacen lo mismo, bloque por bloque.
+  const P=0.3, edge=(1-t)*H;
+  [...bgTrack.children].forEach((b,i)=>{ const d=i-pos; const y=(d>-1&&d<0)?d*H*P:d*H; b.style.transform=`translateY(${y.toFixed(1)}px)`; });
+  secs.forEach((s,i)=>{ const d=i-pos;
+    if(d>-1 && d<0){ const c=-d, sc=1-0.06*c, vis=((d+1)*H-d*H*P)/sc;
+      s.style.transformOrigin='50% 0'; s.style.transform=`translateY(${(c*H*(1-P)).toFixed(1)}px) scale(${sc.toFixed(4)})`;
+      s.style.clipPath=`inset(0 0 ${Math.max(0,H-vis).toFixed(1)}px 0)`; s.style.opacity=(1-0.35*c).toFixed(3); }
+    else if(s.style.transform){ s.style.transform=''; s.style.clipPath=''; s.style.opacity=''; } });
+  const hy = pos<1 ? -pos*H*P : -H;   // la foto del inicio baja lento y queda cubierta
+  heroBgEl.style.transform=`translateY(${hy.toFixed(1)}px)`;
+  heroBgEl.style.clipPath = pos>0 && pos<1 ? `inset(0 0 ${(pos*H*(1-P)).toFixed(1)}px 0)` : '';
+  heroBgEl.style.visibility = pos>=1 ? 'hidden' : 'visible';
+  stDim.style.opacity=(0.24*t).toFixed(3); stDim.style.clipPath=`inset(0 0 ${(H-edge).toFixed(1)}px 0)`;
+  stEdge.style.opacity = t>0.001 ? Math.min(1,t*6).toFixed(3) : '0'; stEdge.style.transform=`translateY(${(edge-70).toFixed(1)}px)`;
   // Retícula fija con leve desplazamiento; cambia de tono justo en el borde
   // entre la pantalla de arriba (k) y la de abajo (k2), que avanza con el dedo.
   const par=-pos*H*0.05, y=(1-t)*H;
@@ -837,7 +951,7 @@ function trackPos(){ const m=new DOMMatrix(getComputedStyle(track).transform); r
 function stageLoop(){ const p=trackPos(); paintStage(p);
   stageStill = Math.abs(p-lastPos)<0.0005 ? stageStill+1 : 0; lastPos=p;
   stageRaf = stageStill>8 ? 0 : requestAnimationFrame(stageLoop); }
-function kickStage(){ stageStill=0; if(!stageRaf) stageRaf=requestAnimationFrame(stageLoop); }
+function kickStage(){ /* la animación de setTrack ya pinta las capas en cada cuadro */ }
 window.addEventListener('resize',()=>{ track.classList.add('dragging'); setTrack(cur,0); void track.offsetWidth; track.classList.remove('dragging'); kickStage(); });
 // la retícula se dibuja una vez al cargar (antes la activaba la pantalla de inicio)
 requestAnimationFrame(()=>document.querySelector('.bgstage').classList.add('on'));
