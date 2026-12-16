@@ -239,25 +239,28 @@ nav.top button[aria-current="true"]{color:#fff}
 /* Cinco datos (con el área vendible al centro) en el mismo ancho que ocupaban cuatro:
    íconos, cifras, etiquetas y espacios más pequeños */
 .specs.s5{gap:clamp(8px,1.6vw,20px)}
-.s5 .sp{min-width:0;--vh:18px}
+/* Reparto por ejes: cinco columnas iguales y cada dato centrado en la suya, así los
+   ejes verticales de los íconos quedan a la misma distancia sin importar el ancho del texto */
+.specs.s5{display:grid;grid-template-columns:repeat(5,var(--col,52px));justify-content:center;column-gap:0;--col:58px}
+.s5 .sp{min-width:0;--vh:18px;justify-self:center;width:max-content}
 .s5 .sp .bd{width:19px;height:19px}
 .s5 .sp .v{font-size:14px}.s5 .sp .v.nm{font-size:12.5px}
 .sp .v,.sp .v.nm,.sp .u{font-weight:400} /* textos de los íconos sin negrita */
 .s5 .sp .u{font-size:8.5px;letter-spacing:.06em}
 @media (min-width:721px){
-  .gcap .specs.s5{gap:clamp(12px,2.1vw,30px)}
+  .gcap .specs.s5{--col:80px}
   .gcap .s5 .sp{--vh:22px}.gcap .s5 .sp .bd{width:20px;height:20px}
   .gcap .s5 .sp .v{font-size:17px}.gcap .s5 .sp .v.nm{font-size:15px}.gcap .s5 .sp .u{font-size:9px}
 }
-.vcap .specs.s5{gap:clamp(16px,3.3vw,46px)}
+.vcap .specs.s5{--col:104px}
 .vcap .s5 .sp{--vh:26px}.vcap .s5 .sp .bd{width:25px;height:25px}
 .vcap .s5 .sp .v{font-size:20px}.vcap .s5 .sp .v.nm{font-size:15px}.vcap .s5 .sp .u{font-size:10px}
 @media (max-width:720px){
-  .specs.s5{gap:5px}
+  .specs.s5{--col:56px}
   .s5 .sp .bd{width:17px;height:17px}
   .s5 .sp .v{font-size:clamp(11px,3.3vw,13px)}.s5 .sp .v.nm{font-size:clamp(10px,3vw,12px)}
   .s5 .sp .u{font-size:7.5px;letter-spacing:.03em}
-  .vcap .specs.s5{gap:4px}.vcap .s5 .sp{--vh:20px}.vcap .s5 .sp .bd{width:19px;height:19px}
+  .vcap .specs.s5{--col:56px}.vcap .s5 .sp{--vh:20px}.vcap .s5 .sp .bd{width:19px;height:19px}
   .vcap .s5 .sp .v{font-size:14px}.vcap .s5 .sp .v.nm{font-size:12.5px}.vcap .s5 .sp .u{font-size:8px}
 }
 .vcap .vcount{display:block;margin-top:12px;font-size:12px;letter-spacing:.1em;color:var(--slate)}
