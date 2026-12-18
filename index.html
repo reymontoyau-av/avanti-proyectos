@@ -60,6 +60,16 @@ nav.top button[aria-current="true"]{color:#fff}
 .nav-cta{height:40px;padding:0 16px;border:1px solid rgba(211,211,215,.3);color:#fff;font-size:14px;display:inline-flex;align-items:center;text-decoration:none}
 .nav-cta:hover{border-color:var(--slate)}
 .ib{width:40px;height:40px;display:grid;place-items:center;border:1px solid rgba(211,211,215,.3);flex:none;color:#fff}
+/* Encabezado alineado por debajo: base del logo, «avanti», textos de marca, menú y texto de Contáctanos sobre una misma línea */
+@media (min-width:721px){
+  .brand svg.wd{margin-top:8.6px}
+  .brand-text{position:relative;top:6.4px}
+}
+@media (min-width:1101px){
+  nav.top button{top:7.4px}
+  .hdr-actions{position:relative;top:5px}
+  .nav-cta{padding-top:5px;padding-bottom:0}
+}
 .ib:hover{border-color:var(--slate)}
 .ib svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6}
 
@@ -181,8 +191,8 @@ nav.top button[aria-current="true"]{color:#fff}
 .chap-title::after{content:"";position:absolute;left:-16px;top:.16em;bottom:.12em;width:2px;background:var(--oro);transform:scaleY(0);transform-origin:top;transition:transform 0s linear 1.6s}
 .chap.on .chap-title::after{transition:transform .8s var(--ease) .4s}
 .chap.on .chap-title::after{transform:scaleY(1)}
-.chap-tag{margin-top:6px;font-size:clamp(19px,2.4vw,30px);line-height:1.2;color:var(--slate)}
-.chap-text{margin-top:10px;max-width:60ch;color:var(--slate);font-size:clamp(14.5px,1.15vw,17px);line-height:1.6;font-weight:300}
+.chap-tag{margin-top:6px;font-size:clamp(19px,2.4vw,30px);line-height:1.2;color:#fff}
+.chap-text{margin-top:10px;max-width:60ch;color:rgba(255,255,255,.92);font-size:clamp(14.5px,1.15vw,17px);line-height:1.6;font-weight:400}
 .hero-actions{margin-top:clamp(16px,3.4vh,32px)}
 .btn-hero{display:inline-flex;align-items:center;gap:10px;color:var(--oro);font-weight:600;font-size:14.5px;padding:12px 0;border-bottom:1px solid rgba(236,190,122,.55);text-decoration:none;transition:border-color .2s,gap .3s var(--ease)}
 .btn-hero:hover{border-bottom-color:var(--oro);gap:14px}
