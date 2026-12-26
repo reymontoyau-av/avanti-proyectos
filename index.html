@@ -223,10 +223,10 @@ nav.top button[aria-current="true"]{color:#fff}
 /* Pie de foto con datos: insignia circular blanca sin borde (excepción a las esquinas rectas de la web) + pictograma sólido (torres · aptos · m² · cliente) */
 .specs{display:flex;justify-content:center;align-items:flex-start;gap:clamp(12px,3vw,40px);margin-top:10px}
 .sp{display:grid;grid-template-rows:auto auto auto;justify-items:center;align-items:start;row-gap:5px;min-width:58px}
-.sp .bd{width:22px;height:22px;background:none;color:#fff;display:grid;place-items:center;border-radius:50%!important;box-shadow:0 1px 6px rgba(5,8,15,.45)}
-.sp .bd svg{width:100%;height:100%;display:block}
+.sp .bd{width:22px;height:22px;box-sizing:border-box;background:none;color:#fff;display:grid;place-items:center;border:1.5px solid #fff;border-radius:50%!important;box-shadow:0 1px 6px rgba(5,8,15,.35)}
+.sp .bd svg{width:74%;height:74%;display:block;overflow:visible;filter:drop-shadow(0 1px 2px rgba(5,8,15,.55))}
 .sp .bd img{width:70%;height:70%;object-fit:contain;filter:brightness(0);opacity:.92}
-.sp .bd .lgm{width:100%;height:100%;display:block;background:#fff;border-radius:50%!important;-webkit-mask:var(--lg) center var(--ly,50%)/70% 70% no-repeat,linear-gradient(#000,#000);-webkit-mask-composite:xor;mask:var(--lg) center var(--ly,50%)/70% 70% no-repeat exclude,linear-gradient(#000,#000)}
+.sp .bd .lgm{width:70%;height:70%;display:block;background:#fff;transform:translateY(var(--ly,0));-webkit-mask:var(--lg) center/contain no-repeat;mask:var(--lg) center/contain no-repeat;filter:drop-shadow(0 1px 2px rgba(5,8,15,.55))}
 .sp .bd .ini{font-family:var(--t-body);font-weight:600;font-size:11px;line-height:1}
 .sp .v{font-family:var(--t-body);font-weight:600;font-size:17px;color:#fff;line-height:1.05;white-space:nowrap;margin-top:3px;text-shadow:0 1px 6px rgba(5,8,15,.6)}
 .sp{--vh:20px}
@@ -678,10 +678,10 @@ const fmtN=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
 /* Íconos: pictograma sólido (clase f = trazo del símbolo, c = calado). Se dibujan dentro de una insignia circular. */
 /* Íconos de datos · Alternativa A "Silueta sólida" (pauta de los íconos del Mazda): elevación frontal plana rellena en negro
    con calados blancos, dentro de una insignia circular blanca. Solo blanco y negro. */
-// Insignia: disco blanco en el que el pictograma es un hueco transparente (se ve la foto a través);
-// ventanas y «m²» quedan en blanco. El dibujo (48×48) ocupa el 74 % del diámetro del disco.
-const ISVG=b=>`<svg viewBox="-8.43 -8.43 64.86 64.86" aria-hidden="true" focusable="false"><mask id="__M__" maskUnits="userSpaceOnUse" x="-8.43" y="-8.43" width="64.86" height="64.86"><circle cx="24" cy="24" r="32.43" fill="#fff"/><g fill="#000">${b}</g></mask><rect x="-8.43" y="-8.43" width="64.86" height="64.86" fill="#fff" mask="url(#__M__)"/></svg>`;
-const ICUT=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#fff"/>`;
+// Insignia: círculo en contorno blanco, sin relleno (lo dibuja el borde de .bd), con el pictograma en blanco;
+// ventanas y «m²» son huecos reales de una máscara, así se ve la foto a través.
+const ISVG=b=>`<svg viewBox="0 0 48 48" aria-hidden="true" focusable="false"><mask id="__M__" maskUnits="userSpaceOnUse" x="0" y="0" width="48" height="48"><g fill="#fff">${b}</g></mask><rect width="48" height="48" fill="currentColor" mask="url(#__M__)"/></svg>`;
+const ICUT=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="#000"/>`;
 let _icn=0;
 const ICO0={
  // Torres: dos torres de distinta altura con franjas de balcón, sobre una línea de suelo
@@ -691,9 +691,9 @@ const ICO0={
  u:ISVG('<rect x="11" y="4" width="26" height="36"/><rect x="7" y="40" width="34" height="3.5"/>'
    +[8,15,22,29].map(y=>[15,21.5,28].map(x=>ICUT(x,y,5,4.6)).join('')).join('')),
  // Área vendible: silueta de apartamento (sin puerta) con m² calado
- v:ISVG('<path d="M5 20L24 5l19 15v23H5z"/><text x="24.31" y="37" text-anchor="middle" fill="#fff" font-family="Poppins,system-ui,sans-serif" font-weight="600" font-size="16">m²</text>'),
+ v:ISVG('<path d="M5 20L24 5l19 15v23H5z"/><text x="24.31" y="37" text-anchor="middle" fill="#000" font-family="Poppins,system-ui,sans-serif" font-weight="600" font-size="16">m²</text>'),
  // Metros cuadrados: cuadrado negro con m² calado (centrado óptico: la «m» pesa más que el «²»)
- a:ISVG('<rect x="5" y="5" width="38" height="38"/><text x="24.31" y="30.7" text-anchor="middle" fill="#fff" font-family="Poppins,system-ui,sans-serif" font-weight="600" font-size="21">m²</text>')
+ a:ISVG('<rect x="5" y="5" width="38" height="38"/><text x="24.31" y="30.7" text-anchor="middle" fill="#000" font-family="Poppins,system-ui,sans-serif" font-weight="600" font-size="21">m²</text>')
 };
 // cada pictograma insertado lleva su propia máscara (id único)
 const ICO=new Proxy(ICO0,{get:(o,k)=>typeof o[k]==='string'?o[k].replace(/__M__/g,'icm'+(++_icn)):o[k]});
@@ -704,8 +704,7 @@ function specsHTML(p){
   const vd=vendible(p);
   const lg=CLIENT_LOGO[p.c], src=lg&&`assets/clientes/simbolos/${lg[0]}.png`;
   const nm=(lg&&lg[1])||p.c.replace(/^Constructora\s+/,'');
-  const bd=src?`<i class="lgm" aria-hidden="true" style="--lg:url('${src}')${lg[2]?`;--ly:${(50+lg[2]*2.33).toFixed(1)}%`:''}"></i>`
-    :ISVG(`<text x="24" y="35.5" text-anchor="middle" font-family="Poppins,system-ui,sans-serif" font-weight="600" font-size="32">${nm.charAt(0)}</text>`).replace(/__M__/g,'icm'+(++_icn));
+  const bd=src?`<i class="lgm" aria-hidden="true" style="--lg:url('${src}')${lg[2]?`;--ly:${lg[2]}%`:''}"></i>`:`<b class="ini" aria-hidden="true">${nm.charAt(0)}</b>`;
   return `<div class="specs s5" role="list">
    <div class="sp" role="listitem" aria-label="${p.t} ${p.t===1?'torre':'torres'}"><span class="bd">${ICO.t}</span><span class="v">${p.t}</span><span class="u">${p.t===1?'Torre':'Torres'}</span></div>
    <div class="sp" role="listitem" aria-label="${p.u} apartamentos"><span class="bd">${ICO.u}</span><span class="v">${p.u}</span><span class="u">Aptos</span></div>
