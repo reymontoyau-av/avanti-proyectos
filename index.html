@@ -133,7 +133,7 @@ nav.top button[aria-current="true"]{color:#fff}
 .fit{position:relative;z-index:2;flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}
 /* Carruseles hasta el borde de la pantalla: la franja de fotos se extiende sobre
    el margen lateral de la sección (las fotos vecinas llegan al borde) */
-#s1 .fit,#s2 .fit{overflow-x:visible;overflow-y:clip}
+#s1 .fit,#s2 .fit,#s3 .fit{overflow-x:visible;overflow-y:clip}
 .gal{margin-left:calc(-1 * var(--gbleed,40px));margin-right:calc(-1 * var(--gbleed,40px))}
 #s5 .fit{justify-content:space-between}
 .measuring .rise,.measuring .rise-img{transform:none!important;transition:none!important}
@@ -304,10 +304,8 @@ nav.top button[aria-current="true"]{color:#fff}
 /* Línea de tiempo en Nosotros: franja al pie del apartado, dibujo azul noche sobre blanco, sin pie de foto.
    Al tocarla abre la línea interactiva. La tarjeta nunca supera la proporción del video, así no se recorta */
 .about.ltl-lay{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(120px,1fr);gap:clamp(10px,2.4vh,28px)}
-.about-img.ltl{container-type:size;display:flex;align-items:flex-end;justify-content:center;align-self:stretch;justify-self:stretch;width:100%;max-width:none;aspect-ratio:auto;min-height:120px;border:0;overflow:visible}
-.ltl-card{position:relative;width:100%;height:min(100cqh,calc(100cqw * .2455));cursor:pointer;overflow:hidden}
-.ltl-card.m{height:min(100cqh,calc(100cqw * .4667))}
-.about-img.ltl video{object-fit:contain;object-position:50% 100%;filter:none;mix-blend-mode:multiply}
+.about-img.ltl{container-type:size;display:flex;align-items:flex-end;justify-content:center;align-self:stretch;justify-self:start;width:100%;max-width:none;aspect-ratio:auto;min-height:120px;border:0;overflow:visible}
+.ltl-card{position:relative;width:100%;height:min(100cqh,calc(100cqw * .4667),360px);overflow:hidden}
 /* Celular horizontal: título y línea de tiempo a la izquierda, texto a la derecha */
 @media (min-width:700px) and (max-height:520px){
   .about.ltl-lay{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto minmax(0,1fr);column-gap:28px;row-gap:6px}
@@ -316,16 +314,14 @@ nav.top button[aria-current="true"]{color:#fff}
   .ltl-lay .about-txt p{grid-column:2;max-width:none;margin:0}
   .ltl-lay .about-txt p:nth-of-type(1){grid-row:1}
   .ltl-lay .about-txt p:nth-of-type(2){grid-row:2}
-  .ltl-lay .about-img.ltl{grid-column:1;grid-row:2;min-height:0}
+  .ltl-lay .about-img.ltl{grid-column:1;grid-row:2;min-height:0;width:100%;margin-left:0;justify-self:stretch}
 }
 @media (min-width:1101px) and (min-height:521px){
   .ltl-lay .about-txt{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:clamp(24px,4vw,64px);align-items:start}
   .ltl-lay .about-txt h2{grid-row:1 / span 2;margin:0}
   .ltl-lay .about-txt p{max-width:none}
 }
-.ltl-ov{position:fixed;inset:0;z-index:90;background:var(--noche);display:none}
-.ltl-ov.open{display:block}
-.ltl-ov iframe{display:block;width:100%;height:100%;border:0}
+.ltl-card iframe{display:block;width:100%;height:100%;border:0;mix-blend-mode:multiply}
 .about-img .cap{position:absolute;left:0;bottom:0;background:var(--noche);color:#fff;padding:9px 14px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;z-index:2}
 .about-img .cap b{display:block;font-family:var(--t-title);font-weight:400;font-size:16px;letter-spacing:0;text-transform:none}
 
@@ -619,9 +615,7 @@ nav.top button[aria-current="true"]{color:#fff}
         <p class="rise" style="--dl:.85s">Nuestro equipo de arquitectura, liderado por el <span class="mu">Arq. Reinaldo Montoya <span class="mu-f">Umaña</span><span class="mu-s" aria-hidden="true">U.</span></span>, integra el diseño con el análisis financiero y comercial de cada desarrollo, para que las decisiones de planta, área y producto respondan tanto al lugar como al mercado.</p>
       </div>
       <div class="about-img rise-img ltl">
-        <div class="ltl-card" id="ltlBtn" role="button" tabindex="0" title="Explorar la línea de tiempo" aria-label="Abrir la línea de tiempo de fachadas: 39 proyectos, 2012 a 2026">
-          <video id="aboutVid" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
-        </div>
+        <div class="ltl-card" id="ltlBtn"><iframe src="linea-de-tiempo/index.html?franja=1" title="Línea de tiempo de fachadas Avanti: 39 proyectos, 2012 a 2026. Se recorre sola; con la rueda o con dos dedos se acerca y arrastrando se mueve."></iframe></div>
       </div>
     </div>
   </section>
@@ -666,9 +660,6 @@ nav.top button[aria-current="true"]{color:#fff}
   </section>
 
 </div></main>
-
-<!-- Línea de tiempo interactiva a pantalla completa (se carga al abrirla) -->
-<div class="ltl-ov" id="ltlOv" role="dialog" aria-modal="true" aria-label="Línea de tiempo de fachadas"></div>
 
 <!-- Foto a pantalla completa con pie animado -->
 <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Foto ampliada">
@@ -767,21 +758,13 @@ $('#heroBg').innerHTML = HERO_IMGS.map(([s,k])=>`<img src="${GAL.g[s][k]}" alt="
   setInterval(()=>{ if(document.hidden) return; const prev=imgs[i]; i=(i+1)%imgs.length; const inc=imgs[i];
     prev.classList.add('leaving'); inc.classList.add('active'); setTimeout(()=>prev.classList.remove('active','leaving'),1200); }, 3000);
 })();
-const av=$('#aboutVid'); av.muted=true;
-/* Línea de tiempo: abre la versión interactiva en una capa a pantalla completa */
-const ltlBtn=$('#ltlBtn'), ltlOv=$('#ltlOv'); const ltlIsOpen=()=>ltlOv.classList.contains('open');
-function ltlOpen(){ if(ltlIsOpen()) return; const f=document.createElement('iframe'); f.src='linea-de-tiempo/index.html'; f.title='Línea de tiempo de fachadas Avanti'; f.allow='fullscreen'; f.addEventListener('load',()=>{ try{f.contentWindow.focus()}catch(e){} });
-  ltlOv.appendChild(f); ltlOv.classList.add('open'); av.pause(); try{history.pushState({ltl:1},'')}catch(e){} }
-function ltlClose(fromPop){ if(!ltlIsOpen()) return; ltlOv.classList.remove('open'); ltlOv.textContent=''; av.play&&av.play().catch(()=>{}); ltlBtn.focus({preventScroll:true});
-  if(!fromPop && history.state && history.state.ltl){ try{history.back()}catch(e){} } }
-/* Dos versiones del video: con nombres de proyecto (franja ancha) y solo años (franja angosta), para que el texto siempre se lea */
-function ltlPick(){ const m=ltlBtn.clientWidth<960?'-m':''; if(av.dataset.v===m) return; av.dataset.v=m; ltlBtn.classList.toggle('m',!!m);
-  av.poster='assets/video/linea-tiempo'+m+'.jpg'; av.src='assets/video/linea-tiempo'+m+'.mp4'; if(!ltlIsOpen()) av.play&&av.play().catch(()=>{}); }
-ltlPick(); let ltlRz=0; window.addEventListener('resize',()=>{ clearTimeout(ltlRz); ltlRz=setTimeout(ltlPick,200); });
-ltlBtn.addEventListener('click',ltlOpen);
-ltlBtn.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); e.stopPropagation(); ltlOpen(); } });
-window.addEventListener('message',e=>{ if(e.data==='avanti-ltl-cerrar' && ltlOv.firstChild && e.source===ltlOv.firstChild.contentWindow) ltlClose(); });
-window.addEventListener('popstate',()=>ltlClose(true));
+const ltlBtn=$('#ltlBtn');
+/* La franja va de borde a borde de la pantalla: compensa el margen del apartado (y su zoom de ajuste) */
+function ltlBleed(){ const box=ltlBtn.parentElement, ab=box.parentElement; box.style.width=''; box.style.marginLeft='';
+  if(matchMedia('(min-width:700px) and (max-height:520px)').matches) return;
+  const r=ab.getBoundingClientRect(); if(!r.width) return; const k=ab.offsetWidth/r.width;
+  box.style.width=(document.documentElement.clientWidth*k)+'px'; box.style.marginLeft=(-r.left*k)+'px'; }
+
 
 /* ===== Capítulos: letras (títulos) y palabras (frases) que suben, como el original ===== */
 function split(el, mode){ const text=el.textContent.trim(); el.setAttribute('aria-label',text);
@@ -1064,7 +1047,7 @@ function go(i){
 }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if(b){ e.preventDefault(); go(+b.dataset.go); } });
 let acc=0, accT=0;
-window.addEventListener('wheel',e=>{ if(ltlIsOpen()||viewer.classList.contains('open')||e.target.closest('.notes')) return; e.preventDefault(); if(lock) return;
+window.addEventListener('wheel',e=>{ if(viewer.classList.contains('open')||e.target.closest('.notes')) return; e.preventDefault(); if(lock) return;
   const now=performance.now(); if(now-accT>250) acc=0; accT=now; acc+=e.deltaY; if(Math.abs(acc)>40){ go(cur+(acc>0?1:-1)); acc=0; } },{passive:false});
 /* ===== Arrastre vertical que sigue al dedo =====
    La pantalla se mueve con el dedo y deja ver la siguiente. Al 30 % del alto
@@ -1072,7 +1055,7 @@ window.addEventListener('wheel',e=>{ if(ltlIsOpen()||viewer.classList.contains('
    suelta antes, vuelve a su lugar. En la primera y la última hay resistencia.
    Los gestos horizontales (carruseles, textos del inicio) no mueven la página. */
 let ty0=null, tx0=null, tt0=0, dragMode=null, committed=false, samples=[];
-window.addEventListener('touchstart',e=>{ if(ltlIsOpen()||viewer.classList.contains('open')||e.target.closest('.notes')||e.touches.length>1) { ty0=null; return; }
+window.addEventListener('touchstart',e=>{ if(viewer.classList.contains('open')||e.target.closest('.notes')||e.touches.length>1) { ty0=null; return; }
   ty0=e.touches[0].clientY; tx0=e.touches[0].clientX; tt0=performance.now(); dragMode=null; committed=false; samples=[{y:ty0,t:tt0}]; },{passive:true});
 window.addEventListener('touchmove',e=>{ if(ty0===null||committed||lock) return;
   const dy=ty0-e.touches[0].clientY, dx=tx0-e.touches[0].clientX, now=performance.now();
@@ -1096,7 +1079,6 @@ window.addEventListener('touchend',e=>{ if(ty0===null) return;
 });
 window.addEventListener('touchcancel',()=>{ if(dragMode==='v'&&!committed){ track.classList.remove('dragging'); setTrack(cur,0); kickStage(); } ty0=null; });
 window.addEventListener('keydown',e=>{
-  if(ltlIsOpen()){ if(e.key==='Escape') ltlClose(); return; }
   if(e.key==='Escape'){ if(viewer.classList.contains('open')) closeViewer(); return; }
   if(viewer.classList.contains('open')){ if(e.key==='ArrowLeft') vStep(-1); if(e.key==='ArrowRight') vStep(1); return; }
   const g=Object.values(GALS).find(x=>x.sec===cur);
@@ -1171,6 +1153,7 @@ function fitAll(){
     let z=1; while(over() && z>0.8){ z-=0.03; f.style.zoom=z; }
   });
   document.body.classList.remove('measuring');
+  ltlBleed();
   if(CHH) measureChaps();
   Object.values(GALS).forEach(g=>gLayout(g,true));
 }
