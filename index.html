@@ -772,7 +772,7 @@ function ltlPick(){ const m=ltlBtn.clientWidth<540?'-m':''; if(av.dataset.v===m)
 ltlPick(); let ltlRz=0; window.addEventListener('resize',()=>{ clearTimeout(ltlRz); ltlRz=setTimeout(ltlPick,200); });
 ltlBtn.addEventListener('click',ltlOpen);
 ltlBtn.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); e.stopPropagation(); ltlOpen(); } });
-window.addEventListener('message',e=>{ if(e.origin===location.origin && e.data==='avanti-ltl-cerrar') ltlClose(); });
+window.addEventListener('message',e=>{ if(e.data==='avanti-ltl-cerrar' && ltlOv.firstChild && e.source===ltlOv.firstChild.contentWindow) ltlClose(); });
 window.addEventListener('popstate',()=>ltlClose(true));
 
 /* ===== Capítulos: letras (títulos) y palabras (frases) que suben, como el original ===== */
