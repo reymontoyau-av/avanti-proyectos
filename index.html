@@ -301,6 +301,22 @@ nav.top button[aria-current="true"]{color:#fff}
   .about-img{align-self:center;justify-self:center;width:100%;max-width:720px;aspect-ratio:720/404;min-height:0}
   .about-img video{object-position:50% 50%}
 }
+/* Línea de tiempo en Nosotros: video en bucle + barra; al tocar abre la línea interactiva.
+   El contenedor mide el espacio disponible y la tarjeta nunca supera 16:9 + barra, así el video no se recorta */
+.about-img.ltl{container-type:size;display:flex;align-items:center;justify-content:center;border:0;overflow:visible}
+.ltl-card{width:100%;height:min(100cqh,calc(100cqw * .5611 + 45px));display:flex;flex-direction:column;background:var(--noche);cursor:pointer;overflow:hidden}
+.ltl-card.m{height:min(100cqh,calc(100cqw * .4667 + 45px))}
+.ltl-v{position:relative;flex:1 1 0;min-height:0;overflow:hidden}
+.about-img.ltl video{object-fit:contain;object-position:50% 50%;filter:none}
+@media (min-width:1101px){ .about-img.ltl{aspect-ratio:720/449} }
+.ltl-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 14px;border-top:1px solid rgba(255,255,255,.18);color:#fff;font:400 13px/1.2 var(--t-body)}
+.ltl-bar b{font-weight:500;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.ltl-bar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;transition:transform .3s var(--ease)}
+.ltl-card:hover .ltl-bar svg{transform:translate(2px,-2px)}
+.ltl-card.m .ltl-x{display:none}
+.ltl-ov{position:fixed;inset:0;z-index:90;background:var(--noche);display:none}
+.ltl-ov.open{display:block}
+.ltl-ov iframe{display:block;width:100%;height:100%;border:0}
 .about-img .cap{position:absolute;left:0;bottom:0;background:var(--noche);color:#fff;padding:9px 14px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;z-index:2}
 .about-img .cap b{display:block;font-family:var(--t-title);font-weight:400;font-size:16px;letter-spacing:0;text-transform:none}
 
@@ -593,7 +609,12 @@ nav.top button[aria-current="true"]{color:#fff}
         <p class="rise" style="--dl:.7s">Avanti Proyectos es una firma de arquitectura y desarrollo inmobiliario con sede en Manizales. Trabajamos en cada etapa del proyecto — cabida, factibilidad, diseño y ejecución — bajo un mismo criterio: que el proyecto sea confortable, viable, vendible y bien construido.</p>
         <p class="rise" style="--dl:.85s">Nuestro equipo de arquitectura, liderado por el <span class="mu">Arq. Reinaldo Montoya <span class="mu-f">Umaña</span><span class="mu-s" aria-hidden="true">U.</span></span>, integra el diseño con el análisis financiero y comercial de cada desarrollo, para que las decisiones de planta, área y producto respondan tanto al lugar como al mercado.</p>
       </div>
-      <div class="about-img rise-img"><video id="aboutVid" autoplay muted loop playsinline preload="auto" aria-hidden="true" src="assets/video/nosotros.mp4"></video></div>
+      <div class="about-img rise-img ltl">
+        <div class="ltl-card" id="ltlBtn" role="button" tabindex="0" aria-label="Abrir la línea de tiempo de fachadas: 39 proyectos, 2012 a 2026">
+          <div class="ltl-v"><video id="aboutVid" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video></div>
+          <div class="ltl-bar"><span>Línea de tiempo<span class="ltl-x"> · 39 proyectos, 2012 a 2026</span></span><b>Explorar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L16 8M9 8h7v7"/></svg></b></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -637,6 +658,9 @@ nav.top button[aria-current="true"]{color:#fff}
   </section>
 
 </div></main>
+
+<!-- Línea de tiempo interactiva a pantalla completa (se carga al abrirla) -->
+<div class="ltl-ov" id="ltlOv" role="dialog" aria-modal="true" aria-label="Línea de tiempo de fachadas"></div>
 
 <!-- Foto a pantalla completa con pie animado -->
 <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Foto ampliada">
@@ -735,7 +759,21 @@ $('#heroBg').innerHTML = HERO_IMGS.map(([s,k])=>`<img src="${GAL.g[s][k]}" alt="
   setInterval(()=>{ if(document.hidden) return; const prev=imgs[i]; i=(i+1)%imgs.length; const inc=imgs[i];
     prev.classList.add('leaving'); inc.classList.add('active'); setTimeout(()=>prev.classList.remove('active','leaving'),1200); }, 3000);
 })();
-const av=$('#aboutVid'); av.muted=true; av.play&&av.play().catch(()=>{});
+const av=$('#aboutVid'); av.muted=true;
+/* Línea de tiempo: abre la versión interactiva en una capa a pantalla completa */
+const ltlBtn=$('#ltlBtn'), ltlOv=$('#ltlOv'); const ltlIsOpen=()=>ltlOv.classList.contains('open');
+function ltlOpen(){ if(ltlIsOpen()) return; const f=document.createElement('iframe'); f.src='linea-de-tiempo/index.html'; f.title='Línea de tiempo de fachadas Avanti'; f.allow='fullscreen'; f.addEventListener('load',()=>{ try{f.contentWindow.focus()}catch(e){} });
+  ltlOv.appendChild(f); ltlOv.classList.add('open'); av.pause(); try{history.pushState({ltl:1},'')}catch(e){} }
+function ltlClose(fromPop){ if(!ltlIsOpen()) return; ltlOv.classList.remove('open'); ltlOv.textContent=''; av.play&&av.play().catch(()=>{}); ltlBtn.focus({preventScroll:true});
+  if(!fromPop && history.state && history.state.ltl){ try{history.back()}catch(e){} } }
+/* Dos versiones del video: con nombres de proyecto (recuadro ancho) y solo años (recuadro angosto), para que el texto siempre se lea */
+function ltlPick(){ const m=ltlBtn.clientWidth<540?'-m':''; if(av.dataset.v===m) return; av.dataset.v=m; ltlBtn.classList.toggle('m',!!m);
+  av.poster='assets/video/linea-tiempo'+m+'.jpg'; av.src='assets/video/linea-tiempo'+m+'.mp4'; if(!ltlIsOpen()) av.play&&av.play().catch(()=>{}); }
+ltlPick(); let ltlRz=0; window.addEventListener('resize',()=>{ clearTimeout(ltlRz); ltlRz=setTimeout(ltlPick,200); });
+ltlBtn.addEventListener('click',ltlOpen);
+ltlBtn.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); e.stopPropagation(); ltlOpen(); } });
+window.addEventListener('message',e=>{ if(e.origin===location.origin && e.data==='avanti-ltl-cerrar') ltlClose(); });
+window.addEventListener('popstate',()=>ltlClose(true));
 
 /* ===== Capítulos: letras (títulos) y palabras (frases) que suben, como el original ===== */
 function split(el, mode){ const text=el.textContent.trim(); el.setAttribute('aria-label',text);
@@ -1018,7 +1056,7 @@ function go(i){
 }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-go]'); if(b){ e.preventDefault(); go(+b.dataset.go); } });
 let acc=0, accT=0;
-window.addEventListener('wheel',e=>{ if(viewer.classList.contains('open')||e.target.closest('.notes')) return; e.preventDefault(); if(lock) return;
+window.addEventListener('wheel',e=>{ if(ltlIsOpen()||viewer.classList.contains('open')||e.target.closest('.notes')) return; e.preventDefault(); if(lock) return;
   const now=performance.now(); if(now-accT>250) acc=0; accT=now; acc+=e.deltaY; if(Math.abs(acc)>40){ go(cur+(acc>0?1:-1)); acc=0; } },{passive:false});
 /* ===== Arrastre vertical que sigue al dedo =====
    La pantalla se mueve con el dedo y deja ver la siguiente. Al 30 % del alto
@@ -1026,7 +1064,7 @@ window.addEventListener('wheel',e=>{ if(viewer.classList.contains('open')||e.tar
    suelta antes, vuelve a su lugar. En la primera y la última hay resistencia.
    Los gestos horizontales (carruseles, textos del inicio) no mueven la página. */
 let ty0=null, tx0=null, tt0=0, dragMode=null, committed=false, samples=[];
-window.addEventListener('touchstart',e=>{ if(viewer.classList.contains('open')||e.target.closest('.notes')||e.touches.length>1) { ty0=null; return; }
+window.addEventListener('touchstart',e=>{ if(ltlIsOpen()||viewer.classList.contains('open')||e.target.closest('.notes')||e.touches.length>1) { ty0=null; return; }
   ty0=e.touches[0].clientY; tx0=e.touches[0].clientX; tt0=performance.now(); dragMode=null; committed=false; samples=[{y:ty0,t:tt0}]; },{passive:true});
 window.addEventListener('touchmove',e=>{ if(ty0===null||committed||lock) return;
   const dy=ty0-e.touches[0].clientY, dx=tx0-e.touches[0].clientX, now=performance.now();
@@ -1050,6 +1088,7 @@ window.addEventListener('touchend',e=>{ if(ty0===null) return;
 });
 window.addEventListener('touchcancel',()=>{ if(dragMode==='v'&&!committed){ track.classList.remove('dragging'); setTrack(cur,0); kickStage(); } ty0=null; });
 window.addEventListener('keydown',e=>{
+  if(ltlIsOpen()){ if(e.key==='Escape') ltlClose(); return; }
   if(e.key==='Escape'){ if(viewer.classList.contains('open')) closeViewer(); return; }
   if(viewer.classList.contains('open')){ if(e.key==='ArrowLeft') vStep(-1); if(e.key==='ArrowRight') vStep(1); return; }
   const g=Object.values(GALS).find(x=>x.sec===cur);
