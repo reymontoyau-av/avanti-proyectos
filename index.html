@@ -301,19 +301,28 @@ nav.top button[aria-current="true"]{color:#fff}
   .about-img{align-self:center;justify-self:center;width:100%;max-width:720px;aspect-ratio:720/404;min-height:0}
   .about-img video{object-position:50% 50%}
 }
-/* Línea de tiempo en Nosotros: video en bucle + barra; al tocar abre la línea interactiva.
-   El contenedor mide el espacio disponible y la tarjeta nunca supera 16:9 + barra, así el video no se recorta */
-.about-img.ltl{container-type:size;display:flex;align-items:center;justify-content:center;border:0;overflow:visible}
-.ltl-card{width:100%;height:min(100cqh,calc(100cqw * .5611 + 45px));display:flex;flex-direction:column;background:var(--noche);cursor:pointer;overflow:hidden}
-.ltl-card.m{height:min(100cqh,calc(100cqw * .4667 + 45px))}
-.ltl-v{position:relative;flex:1 1 0;min-height:0;overflow:hidden}
-.about-img.ltl video{object-fit:contain;object-position:50% 50%;filter:none}
-@media (min-width:1101px){ .about-img.ltl{aspect-ratio:720/449} }
-.ltl-bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:44px;padding:0 14px;border-top:1px solid rgba(255,255,255,.18);color:#fff;font:400 13px/1.2 var(--t-body)}
-.ltl-bar b{font-weight:500;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
-.ltl-bar svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none;transition:transform .3s var(--ease)}
-.ltl-card:hover .ltl-bar svg{transform:translate(2px,-2px)}
-.ltl-card.m .ltl-x{display:none}
+/* Línea de tiempo en Nosotros: franja al pie del apartado, dibujo azul noche sobre blanco, sin pie de foto.
+   Al tocarla abre la línea interactiva. La tarjeta nunca supera la proporción del video, así no se recorta */
+.about.ltl-lay{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(120px,1fr);gap:clamp(10px,2.4vh,28px)}
+.about-img.ltl{container-type:size;display:flex;align-items:flex-end;justify-content:center;align-self:stretch;justify-self:stretch;width:100%;max-width:none;aspect-ratio:auto;min-height:120px;border:0;overflow:visible}
+.ltl-card{position:relative;width:100%;height:min(100cqh,calc(100cqw * .2455));cursor:pointer;overflow:hidden}
+.ltl-card.m{height:min(100cqh,calc(100cqw * .4667))}
+.about-img.ltl video{object-fit:contain;object-position:50% 100%;filter:none;mix-blend-mode:multiply}
+/* Celular horizontal: título y línea de tiempo a la izquierda, texto a la derecha */
+@media (min-width:700px) and (max-height:520px){
+  .about.ltl-lay{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);grid-template-rows:auto minmax(0,1fr);column-gap:28px;row-gap:6px}
+  .ltl-lay .about-txt{display:contents}
+  .ltl-lay .about-txt h2{grid-column:1;grid-row:1;margin:0}
+  .ltl-lay .about-txt p{grid-column:2;max-width:none;margin:0}
+  .ltl-lay .about-txt p:nth-of-type(1){grid-row:1}
+  .ltl-lay .about-txt p:nth-of-type(2){grid-row:2}
+  .ltl-lay .about-img.ltl{grid-column:1;grid-row:2;min-height:0}
+}
+@media (min-width:1101px) and (min-height:521px){
+  .ltl-lay .about-txt{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);column-gap:clamp(24px,4vw,64px);align-items:start}
+  .ltl-lay .about-txt h2{grid-row:1 / span 2;margin:0}
+  .ltl-lay .about-txt p{max-width:none}
+}
 .ltl-ov{position:fixed;inset:0;z-index:90;background:var(--noche);display:none}
 .ltl-ov.open{display:block}
 .ltl-ov iframe{display:block;width:100%;height:100%;border:0}
@@ -603,16 +612,15 @@ nav.top button[aria-current="true"]{color:#fff}
   <!-- 02 Nosotros -->
   <section class="sec bg-blanco" id="s3" aria-label="Nosotros">
     <div class="sec-head"><span class="sec-num">02</span><div><div class="tag">Nosotros</div></div></div>
-    <div class="about">
+    <div class="about ltl-lay">
       <div class="about-txt">
         <h2>Una firma de arquitectura que piensa como desarrollador</h2>
         <p class="rise" style="--dl:.7s">Avanti Proyectos es una firma de arquitectura y desarrollo inmobiliario con sede en Manizales. Trabajamos en cada etapa del proyecto — cabida, factibilidad, diseño y ejecución — bajo un mismo criterio: que el proyecto sea confortable, viable, vendible y bien construido.</p>
         <p class="rise" style="--dl:.85s">Nuestro equipo de arquitectura, liderado por el <span class="mu">Arq. Reinaldo Montoya <span class="mu-f">Umaña</span><span class="mu-s" aria-hidden="true">U.</span></span>, integra el diseño con el análisis financiero y comercial de cada desarrollo, para que las decisiones de planta, área y producto respondan tanto al lugar como al mercado.</p>
       </div>
       <div class="about-img rise-img ltl">
-        <div class="ltl-card" id="ltlBtn" role="button" tabindex="0" aria-label="Abrir la línea de tiempo de fachadas: 39 proyectos, 2012 a 2026">
-          <div class="ltl-v"><video id="aboutVid" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video></div>
-          <div class="ltl-bar"><span>Línea de tiempo<span class="ltl-x"> · 39 proyectos, 2012 a 2026</span></span><b>Explorar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 16L16 8M9 8h7v7"/></svg></b></div>
+        <div class="ltl-card" id="ltlBtn" role="button" tabindex="0" title="Explorar la línea de tiempo" aria-label="Abrir la línea de tiempo de fachadas: 39 proyectos, 2012 a 2026">
+          <video id="aboutVid" autoplay muted loop playsinline preload="auto" aria-hidden="true"></video>
         </div>
       </div>
     </div>
@@ -766,8 +774,8 @@ function ltlOpen(){ if(ltlIsOpen()) return; const f=document.createElement('ifra
   ltlOv.appendChild(f); ltlOv.classList.add('open'); av.pause(); try{history.pushState({ltl:1},'')}catch(e){} }
 function ltlClose(fromPop){ if(!ltlIsOpen()) return; ltlOv.classList.remove('open'); ltlOv.textContent=''; av.play&&av.play().catch(()=>{}); ltlBtn.focus({preventScroll:true});
   if(!fromPop && history.state && history.state.ltl){ try{history.back()}catch(e){} } }
-/* Dos versiones del video: con nombres de proyecto (recuadro ancho) y solo años (recuadro angosto), para que el texto siempre se lea */
-function ltlPick(){ const m=ltlBtn.clientWidth<540?'-m':''; if(av.dataset.v===m) return; av.dataset.v=m; ltlBtn.classList.toggle('m',!!m);
+/* Dos versiones del video: con nombres de proyecto (franja ancha) y solo años (franja angosta), para que el texto siempre se lea */
+function ltlPick(){ const m=ltlBtn.clientWidth<960?'-m':''; if(av.dataset.v===m) return; av.dataset.v=m; ltlBtn.classList.toggle('m',!!m);
   av.poster='assets/video/linea-tiempo'+m+'.jpg'; av.src='assets/video/linea-tiempo'+m+'.mp4'; if(!ltlIsOpen()) av.play&&av.play().catch(()=>{}); }
 ltlPick(); let ltlRz=0; window.addEventListener('resize',()=>{ clearTimeout(ltlRz); ltlRz=setTimeout(ltlPick,200); });
 ltlBtn.addEventListener('click',ltlOpen);
