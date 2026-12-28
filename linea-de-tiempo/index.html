@@ -43,13 +43,13 @@ let T={};const PALE=new Set(["cipres", "campin", "estambul", "robles", "makalu",
 let ped=0;function pide(){if(!ped){ped=1;requestAnimationFrame(()=>{ped=0;pinta()})}}
 const HM=70,UB=22.5,mv=()=>w<700;
 const esF=z=>{const f=mv()?13:z>2.4?15:13;g.font=(FR?'400 ':'600 ')+f+'px P,sans-serif';return P.some((p,i)=>i&&i<P.length-1&&Math.max(...p.n.map(t=>g.measureText(t).width))+8>(Math.min(p.x-P[i-1].x-P[i-1].w,P[i+1].x-p.x-p.w)+p.w)*z)};
-const mg=z=>FR?(mv()?40:154):esF(z)?154:mv()?104:118,sfit=()=>FR?(h-mg(99)-8)/(HM+UB):(h-(h<460?154:mg(99))-(mv()?64:h<460?12:30))/(HM+UB),base=(z=99)=>{z=Math.min(z,sfit());return h-mg(z)-UB*z};                       // y de la linea en pantalla con vista ajustada
+const mg=z=>FR?(mv()?40:154):esF(z)?154:mv()?104:118,sfit=()=>FR?(h*2/3-8)/HM:(h-(h<460?154:mg(99))-(mv()?64:h<460?12:30))/(HM+UB),base=(z=99)=>{if(FR)return Math.round(h*2/3);z=Math.min(z,sfit());return h-mg(z)-UB*z};                       // y de la linea en pantalla con vista ajustada
 const smin=()=>Math.min((w-(mv()?0:20))/W,(h-mg(.1)-30)/(HM+UB));
 function lim(){const m=Math.min(smin(),sfit());s=Math.max(m,Math.min(60,s));const T=W*s;ox=T<=w?(w-T)/2:Math.min(w*.35,Math.max(w*.65-T,ox));const b=base(s);if(s<=sfit()*1.02)oy=T<=w?Math.min(b,(h+HM*s*.75)/2+10):b;else oy=Math.max(b,Math.min(b+HM*s-h*.5,oy));if(FR)oy=base()}
 function mide(){const r=v.getBoundingClientRect(),pw=w,c=w?(w/2-ox)/s:0;w=r.width;h=r.height;dp=Math.min(3,devicePixelRatio||1);k.width=w*dp;k.height=h*dp;if(!pw)return;lim();ox=w/2-c*s;lim();pide()}
 const TX=(t,x,y)=>{g.strokeStyle=C.b;g.lineWidth=5;g.lineJoin='round';g.strokeText(t,x,y);g.fillText(t,x,y)};
-const GEN=()=>FR?(mv()?1e9:Math.min(1.15,sfit()*.97)):mv()?.55:1.15;let UY=0;
-function uy(){let dv=0;for(const p of P){const a=ox+p.x*s;if(a<w&&a+p.w*s>0)dv=Math.max(dv,p.d*s)}return FR?UB*sfit():Math.min(UB*s,Math.max(UB*sfit(),dv+8))}
+const GEN=()=>FR?(mv()||h/3<92||esF(s)?1e9:0):mv()?.55:1.15;let UY=0;
+function uy(){let dv=0;for(const p of P){const a=ox+p.x*s;if(a<w&&a+p.w*s>0)dv=Math.max(dv,p.d*s)}return FR?14:Math.min(UB*s,Math.max(UB*sfit(),dv+8))}
 function pinta(){g.setTransform(dp,0,0,dp,0,0);g.fillStyle=C.b;g.fillRect(0,0,w,h);g.imageSmoothingQuality='high';
  const y0=oy,X=m=>ox+m*s;UY=uy();
  // guias de altura
@@ -62,7 +62,7 @@ function pinta(){g.setTransform(dp,0,0,dp,0,0);g.fillStyle=C.b;g.fillRect(0,0,w,
  // rotulos
  const fs=mv()?13:s>2.4?15:13;g.textAlign='center';g.font=(FR?'400 ':'600 ')+fs+'px P,sans-serif';const esc=esF(s);
  if(s<GEN()){const ys=[...new Set(P.map(p=>p.a))].map(a=>{const l=P.filter(p=>p.a===a);return[a,X((l[0].x+l[l.length-1].x+l[l.length-1].w)/2)]}),mn=mv()?37:46;ys.forEach((y,i)=>{y[1]=Math.max(y[1],i?ys[i-1][1]+mn:X(0)+mn/2)});for(let i=ys.length-1,z=Math.max(X(W)-mn/2-26*s,ys.length*mn);i>=0;i--){ys[i][1]=Math.min(ys[i][1],z);z=ys[i][1]-mn}
-  g.fillStyle=C.t;ys.forEach(y=>g.fillText(y[0],y[1],FR?(mv()?h-14:y0+UB*sfit()+24):y0+UB*s+24));g.fillStyle=C.g;g.font='400 13px P,sans-serif';FR||g.fillText('Toque un año para verlo de cerca',w/2,y0+UB*s+56)}
+  g.fillStyle=C.t;ys.forEach(y=>g.fillText(y[0],y[1],FR?h-14:y0+UB*s+24));g.fillStyle=C.g;g.font='400 13px P,sans-serif';FR||g.fillText('Toque un año para verlo de cerca',w/2,y0+UB*s+56)}
  else{P.forEach((p,i)=>{const c=X(p.x+p.w/2);if(av[i]<=0||c<0||c>w)return;const yt=y0+p.d*s+2;g.globalAlpha=Math.min(1,av[i]*2)*(sel>=0&&sel!==i?.65:1);g.fillStyle=C.v;g.fillRect(Math.round(c)-.5,yt,1,9+y0+UY+(esc&&i%2?56:0)-yt)});P.forEach((p,i)=>{const x0=X(p.x),x1=X(p.x+p.w);if(av[i]<=0)return;let c=(x0+x1)/2;if(x1<0||x0>w)return;
   g.globalAlpha=Math.min(1,av[i]*2)*(sel>=0&&sel!==i?.65:1);
   const yb=y0+UY+(esc&&i%2?56:0);
@@ -115,9 +115,9 @@ $('md').onclick=()=>modo(C===MO.n?'w':'n');let m0='n';try{m0=localStorage.getIte
 const EMB=parent!==window,cierra=()=>parent.postMessage('avanti-ltl-cerrar','*');if(EMB){$('fp').hidden=true;$('cx').hidden=false;$('cx').onclick=cierra}
 new ResizeObserver(()=>{mide();if(FR&&w&&h){s=sfit();oy=base();ox=Math.min(0,Math.max(w-W*s,ox));pinta()}}).observe(v);
 function arranca(){mide();s=1;const m=smin();if(FR){s=sfit();ox=0;oy=base()}else if(mv()||h>w){anio(2018,0);marca(0)}else todo(0);lim();P.forEach((p,i)=>im(i,4));pinta()}arranca();document.fonts&&document.fonts.ready.then(pide);window.__t={elige,todo,anio,P,get s(){return s}};
-// Franja para el sitio: recorrido automatico de extremo a extremo; se detiene al tocar o hacer zoom y retoma a los 4 s
-if(FR){document.body.classList.add('fr');let au=1,idle=0,lt=0,hold=0,fad=0;const stop=()=>{au=0;clearTimeout(idle);idle=setTimeout(()=>{if(W*s<=w+1){s=sfit();ox=0;lim()}au=1},4000)};
- for(const e of ['pointerdown','wheel','touchstart','keydown'])addEventListener(e,stop,{capture:true,passive:true});
+// Franja para el sitio: recorrido automatico de extremo a extremo; solo la detienen el zoom y el arrastre; sigue rodando apenas terminan
+if(FR){document.body.classList.add('fr');let au=1,idle=0,lt=0,hold=0,fad=0;const stop=()=>{au=0;clearTimeout(idle);idle=setTimeout(()=>{if(W*s<=w+1){s=sfit();ox=0;lim()}au=1},1200)};
+ addEventListener('wheel',stop,{capture:true,passive:true});addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')stop()},{capture:true,passive:true});for(const b of ['mas','men','aj'])$(b).addEventListener('click',stop);
  const quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
  (function f(n){const dt=Math.min(50,n-lt);lt=n;if(au&&!fad&&w&&!document.hidden){const T=W*s,mn=w-T;if(T>w+1){if(ox<=mn+.5){hold+=dt;if(hold>700){hold=0;fad=1;k.style.opacity=0;setTimeout(()=>{ox=0;pinta();k.style.opacity=1;fad=0},450)}}else{ox=Math.max(mn,ox-dt*(mv()?.044:.032));pinta()}}}requestAnimationFrame(f)})(0)}
 </script></body></html>
