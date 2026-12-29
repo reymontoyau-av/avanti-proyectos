@@ -43,15 +43,15 @@ let T={};const PALE=new Set(["cipres", "campin", "estambul", "robles", "makalu",
 let ped=0;function pide(){if(!ped){ped=1;requestAnimationFrame(()=>{ped=0;pinta()})}}
 const HM=70,UB=22.5,mv=()=>w<700;
 const esF=z=>{const f=mv()?13:z>2.4?15:13;g.font=(FR?'400 ':'600 ')+f+'px P,sans-serif';return P.some((p,i)=>i&&i<P.length-1&&Math.max(...p.n.map(t=>g.measureText(t).width))+8>(Math.min(p.x-P[i-1].x-P[i-1].w,P[i+1].x-p.x-p.w)+p.w)*z)};
-const mg=z=>FR?(mv()?40:154):esF(z)?154:mv()?104:118,sfit=()=>FR?(h*3/4-8)/HM:(h-(h<460?154:mg(99))-(mv()?64:h<460?12:30))/(HM+UB),base=(z=99)=>{if(FR)return Math.round(h*3/4);z=Math.min(z,sfit());return h-mg(z)-UB*z};                       // y de la linea en pantalla con vista ajustada
+const mg=z=>FR?(mv()?40:154):esF(z)?154:mv()?104:118,sfit=()=>FR?(h*3/4-8)/HM:(h*3/4-(mv()?64:h<460?12:30))/HM,base=(z=99)=>{if(FR)return Math.round(h*3/4);return Math.round(h*3/4)};                       // y de la linea en pantalla con vista ajustada
 const smin=()=>Math.min((w-(mv()?0:20))/W,(h-mg(.1)-30)/(HM+UB));
-function lim(){const m=Math.min(smin(),sfit());s=Math.max(m,Math.min(60,s));const T=W*s;ox=T<=w?(w-T)/2:Math.min(w*.35,Math.max(w*.65-T,ox));const b=base(s);if(s<=sfit()*1.02)oy=T<=w?Math.min(b,(h+HM*s*.75)/2+10):b;else oy=Math.max(b,Math.min(b+HM*s-h*.5,oy));if(FR)oy=base()}
+function lim(){const m=Math.min(smin(),sfit());s=Math.max(m,Math.min(60,s));const T=W*s;ox=T<=w?(w-T)/2:Math.min(w*.35,Math.max(w*.65-T,ox));const b=base(s);if(s<=sfit()*1.02)oy=b;else oy=Math.max(b,Math.min(b+HM*s-h*.5,oy));if(FR)oy=base()}
 function mide(){const r=v.getBoundingClientRect(),pw=w,c=w?(w/2-ox)/s:0;w=r.width;h=r.height;dp=Math.min(3,devicePixelRatio||1);k.width=w*dp;k.height=h*dp;if(!pw)return;lim();ox=w/2-c*s;lim();pide()}
 const TX=(t,x,y)=>{g.strokeStyle=C.b;g.lineWidth=5;g.lineJoin='round';g.strokeText(t,x,y);g.fillText(t,x,y)};
 const GEN=()=>FR?(mv()||h/3<92||esF(s)?1e9:0):mv()?.55:1.15;let UY=0;
 function uy(){let dv=0;for(const p of P){const a=ox+p.x*s;if(a<w&&a+p.w*s>0)dv=Math.max(dv,p.d*s)}return FR?14:Math.min(UB*s,Math.max(UB*sfit(),dv+8))}
 function pinta(){g.setTransform(dp,0,0,dp,0,0);g.fillStyle=C.b;g.fillRect(0,0,w,h);g.imageSmoothingQuality='high';
- const y0=oy,X=m=>ox+m*s;UY=uy();
+ const y0=oy,X=m=>ox+m*s;UY=FR?uy():Math.max(8,Math.min(uy(),h-y0-mg(s)));
  // guias de altura
  g.font='400 12px P,sans-serif';g.textAlign='left';if(!FR&&s>1.1)for(const m of [20,40,60]){const y=y0-m*s;if(y<8)continue;g.strokeStyle=C.l;g.lineWidth=1;g.setLineDash([2,6]);g.beginPath();g.moveTo(0,Math.round(y)+.5);g.lineTo(w,Math.round(y)+.5);g.stroke();g.setLineDash([])}
  const L=LV.find(l=>l>=s*dp*.95)||30;
@@ -63,9 +63,9 @@ function pinta(){g.setTransform(dp,0,0,dp,0,0);g.fillStyle=C.b;g.fillRect(0,0,w,
  const fs=mv()?13:s>2.4?15:13;g.textAlign='center';g.font=(FR?'400 ':'600 ')+fs+'px P,sans-serif';const esc=esF(s);
  if(s<GEN()){const ys=[...new Set(P.map(p=>p.a))].map(a=>{const l=P.filter(p=>p.a===a);return[a,X((l[0].x+l[l.length-1].x+l[l.length-1].w)/2)]}),mn=mv()?37:46;ys.forEach((y,i)=>{y[1]=Math.max(y[1],i?ys[i-1][1]+mn:X(0)+mn/2)});for(let i=ys.length-1,z=Math.max(X(W)-mn/2-26*s,ys.length*mn);i>=0;i--){ys[i][1]=Math.min(ys[i][1],z);z=ys[i][1]-mn}
   g.fillStyle=C.t;ys.forEach(y=>g.fillText(y[0],y[1],FR?h-14:y0+UB*s+24));g.fillStyle=C.g;g.font='400 13px P,sans-serif';FR||g.fillText('Toque un año para verlo de cerca',w/2,y0+UB*s+56)}
- else{P.forEach((p,i)=>{const c=X(p.x+p.w/2);if(av[i]<=0||c<0||c>w)return;const yt=y0+p.d*s+2;g.globalAlpha=Math.min(1,av[i]*2)*(sel>=0&&sel!==i?.65:1);g.fillStyle=C.v;g.fillRect(Math.round(c)-.5,yt,1,9+y0+UY+(esc&&i%2?56:0)-yt)});P.forEach((p,i)=>{const x0=X(p.x),x1=X(p.x+p.w);if(av[i]<=0)return;let c=(x0+x1)/2;if(x1<0||x0>w)return;
+ else{P.forEach((p,i)=>{const c=X(p.x+p.w/2);if(av[i]<=0||c<0||c>w)return;const yt=y0+p.d*s+2;g.globalAlpha=Math.min(1,av[i]*2)*(sel>=0&&sel!==i?.65:1);g.fillStyle=C.v;g.fillRect(Math.round(c)-.5,yt,1,9+y0+UY+(esc&&i%2?(mv()?44:56):0)-yt)});P.forEach((p,i)=>{const x0=X(p.x),x1=X(p.x+p.w);if(av[i]<=0)return;let c=(x0+x1)/2;if(x1<0||x0>w)return;
   g.globalAlpha=Math.min(1,av[i]*2)*(sel>=0&&sel!==i?.65:1);
-  const yb=y0+UY+(esc&&i%2?56:0);
+  const yb=y0+UY+(esc&&i%2?(mv()?44:56):0);
   const cn=j=>{const q=P[j];return q?X(q.x+q.w/2):j<0?-1e9:1e9},e2=esc?2:1,pr=i?X(P[i-1].x+P[i-1].w):-1e9,nx=i<P.length-1?X(P[i+1].x):1e9,sl=esc?Math.min(c-cn(i-2),cn(i+2)-c,i?2*c-4:1e9,i<P.length-1?2*(w-c)-4:1e9)-5:Math.min(c-(i?(pr+x0)/2:-1e9),(i<P.length-1?(x1+nx)/2:1e9)-c)*2-6;
   g.font=(FR?'400 ':'600 ')+fs+'px P,sans-serif';const one=p.n.join(' '),w1=g.measureText(one).width+(esc&&(w<1100&&(!i||i===P.length-1)||i%2===0&&g.measureText(one).width/2+5>Math.min(c-cn(i-1),cn(i+1)-c))?1e4:0),w2=Math.max(...p.n.map(t=>g.measureText(t).width));
   if(w1<1e4&&x1-x0>w1&&(x0<8||x1>w-8))c=Math.max(Math.min(x1,w)-w1/2-10>Math.max(x0,0)+w1/2+10?Math.max(c,Math.max(x0,0)+w1/2+10):c,-1e9),c=Math.min(c,Math.max(w-w1/2-10,x0+w1/2+10));
