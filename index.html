@@ -692,7 +692,7 @@ const PROJECTS = [
   {s:'solana-living', n:'Solana Living', u:96, c:'Constructora Olize', st:'dev', t:1, a:5000, pv:63.3},
   {s:'torre-vita', n:'Torre Vita', u:64, c:'Constructora Olize', st:'dev', t:1, a:10000, pv:61.7},
   {s:'bonanza', n:'Bonanza', u:288, c:'Constructora JYP', st:'dev', t:3, a:20000, pv:82.0},
-  {s:'entreguaduas', n:'Entreguaduas', u:760, c:'Constructora JYP', st:'dev', t:5, a:30000, pv:80.1}
+  {s:'entreguaduas', n:'Entreguaduas', u:760, c:'Constructora JYP', st:'dev', t:5, a:54000, pv:67.8}
 ];
 /* Pie de foto con íconos: torres · apartamentos · área · logo del cliente */
 // Solo el símbolo de cada cliente (recortado del logo, sin el texto) + nombre corto
@@ -720,8 +720,8 @@ const ICO0={
 };
 // cada pictograma insertado lleva su propia máscara (id único)
 const ICO=new Proxy(ICO0,{get:(o,k)=>typeof o[k]==='string'?o[k].replace(/__M__/g,'icm'+(++_icn)):o[k]});
-// pv = % vendible sobre el área construida, sorteado una vez por proyecto: 78–84 % en VIS
-// (Bonanza, Mirador de Estambul, Entreguaduas, Reserva Campestre) y 60–64 % en los demás
+// pv = % vendible sobre el área construida. Entreguaduas: 54.400 m² construidos y ±36.600 m² privados,
+// según los cuadros de áreas de las etapas 1 y 2 (2022) de su ficha técnica
 const vendible=p=>Math.floor(p.a*p.pv/100/100)*100; // redondeo hacia abajo en cientos
 function specsHTML(p){
   const vd=vendible(p);
